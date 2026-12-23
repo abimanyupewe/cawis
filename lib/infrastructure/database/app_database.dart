@@ -1,10 +1,13 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 
+import 'database_encryption.dart';
 import 'seed.dart';
 import 'tables.dart';
 
@@ -35,8 +38,35 @@ class AppDatabase extends _$AppDatabase {
     : super(
         LazyDatabase(() async {
           final dir = await getApplicationDocumentsDirectory();
-          final file = File(p.join(dir.path, 'cawis.sqlite'));
-          return NativeDatabase(file);
+          final legacy = File(p.join(dir.path, 'cawis.sqlite'));
+          final file = File(p.join(dir.path, 'cawis.encrypted.sqlite'));
+          const storage = FlutterSecureStorage();
+          var key = await storage.read(key: 'cawis_database_key_v1');
+          if (key == null) {
+            final random = Random.secure();
+            final bytes = List<int>.generate(32, (_) => random.nextInt(256));
+            key = bytes
+                .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
+                .join();
+            await storage.write(key: 'cawis_database_key_v1', value: key);
+          }
+          final databaseKey = key;
+          await DatabaseEncryption.migratePlaintext(
+            plaintext: legacy,
+            encrypted: file,
+            key: databaseKey,
+          );
+          return NativeDatabase(
+            file,
+            setup: (database) {
+              if (database.select('PRAGMA cipher;').isEmpty) {
+                throw StateError('Encrypted SQLite support is unavailable.');
+              }
+              database.execute(
+                "PRAGMA key = '${DatabaseEncryption.escape(databaseKey)}'",
+              );
+            },
+          );
         }),
       );
 
