@@ -25,7 +25,12 @@ CAWIS (personal finance tracker) — Flutter app, Android + web. Product specs l
 - Domain business rules live in pure services (`lib/domain/services/`); repositories
   validate write constraints with `FinancialValidators`, and Drift enforces DB CHECK/FK
   constraints. Default categories are seeded on DB create (`infrastructure/database/seed.dart`).
-- DI providers: `lib/core/di/providers.dart` (database + repository providers).
+- DI providers: `lib/core/di/providers.dart` (database + repository providers) and
+  `lib/core/di/use_case_providers.dart` (application use cases).
+- Presentation uses future providers in `lib/presentation/state_providers.dart`; after
+  any write call `invalidateFinanceData(ref)` then navigate. UI text is English for now.
+- Routes are centralized in `lib/core/router/app_router.dart`: shell tabs
+  `/transactions`, `/accounts`, `/categories`; forms/details live outside the shell.
 - Clean architecture folders: `lib/domain` (entities/contracts, no Flutter/DB/network
   imports), `lib/application` (use cases/services/dto), `lib/infrastructure`
   (repositories, Drift, network, native), `lib/presentation` (pages/widgets/providers),

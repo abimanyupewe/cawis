@@ -66,7 +66,7 @@ class DriftTransferRepository implements TransferRepository {
     }
     await _db
         .into(_db.transferGroupsTable)
-        .insert(
+        .insertOnConflictUpdate(
           TransferGroupsTableCompanion(
             id: Value(transfer.id),
             sourceAccountId: Value(transfer.sourceAccountId),
