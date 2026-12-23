@@ -140,6 +140,17 @@ class ProfilePage extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 16),
+          FCard(
+            child: _ActionRow(
+              icon: Icons.cloud_sync_outlined,
+              title: 'Cloud Sync',
+              subtitle: AppConfig.enableSync
+                  ? 'Account and sync settings'
+                  : 'Disabled in this build',
+              onTap: () => context.push('/profile/sync'),
+            ),
+          ),
+          const SizedBox(height: 16),
           const Text(
             'Manage',
             style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
@@ -202,13 +213,6 @@ class ProfilePage extends ConsumerWidget {
                     body:
                         'Used for automatic transaction tracking from bank and e-wallet notifications. '
                         'Notification permission management is available from Android settings.',
-                  ),
-                  SizedBox(height: 12),
-                  _InfoBlock(
-                    title: 'Cloud Sync',
-                    body: AppConfig.enableSync
-                        ? 'Cloud sync is enabled by build configuration; sign-in and sync will be available in a later phase.'
-                        : 'Cloud sync is optional and disabled in this build. The app works fully offline.',
                   ),
                   SizedBox(height: 12),
                   _InfoBlock(

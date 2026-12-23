@@ -24,6 +24,7 @@ import '../../presentation/pockets/pocket_pages.dart';
 import '../../presentation/profile/lock_page.dart';
 import '../../presentation/profile/pin_settings_page.dart';
 import '../../presentation/profile/profile_page.dart';
+import '../../presentation/profile/cloud_sync_page.dart';
 import '../../presentation/reports/reports_page.dart';
 import '../../presentation/shell/app_shell.dart';
 import '../../presentation/splash/splash_page.dart';
@@ -44,8 +45,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return '/onboarding';
       }
       if (onboarding && path == '/onboarding') return '/dashboard';
-      if (onboarding && pinHash != null && pinHash.isNotEmpty &&
-          path != '/' && path != '/lock') {
+      if (onboarding &&
+          pinHash != null &&
+          pinHash.isNotEmpty &&
+          path != '/' &&
+          path != '/lock') {
         return '/lock';
       }
       return null;
@@ -136,6 +140,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const PinSettingsPage(),
       ),
       GoRoute(
+        path: '/profile/sync',
+        builder: (context, state) => const CloudSyncPage(),
+      ),
+      GoRoute(
         path: '/reports',
         builder: (context, state) => const ReportsPage(),
       ),
@@ -149,9 +157,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/tracking/reviews/:id',
-        builder: (context, state) => NotificationReviewEditPage(
-          reviewId: state.pathParameters['id']!,
-        ),
+        builder: (context, state) =>
+            NotificationReviewEditPage(reviewId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/pockets/new',

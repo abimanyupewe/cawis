@@ -5581,6 +5581,29 @@ class $SyncMetadataTableTable extends SyncMetadataTable
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _serverRevisionMeta = const VerificationMeta(
+    'serverRevision',
+  );
+  @override
+  late final GeneratedColumn<int> serverRevision = GeneratedColumn<int>(
+    'server_revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lastErrorMeta = const VerificationMeta(
+    'lastError',
+  );
+  @override
+  late final GeneratedColumn<String> lastError = GeneratedColumn<String>(
+    'last_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -5599,6 +5622,8 @@ class $SyncMetadataTableTable extends SyncMetadataTable
     entityId,
     syncStatus,
     syncedAt,
+    serverRevision,
+    lastError,
     updatedAt,
   ];
   @override
@@ -5648,6 +5673,21 @@ class $SyncMetadataTableTable extends SyncMetadataTable
         syncedAt.isAcceptableOrUnknown(data['synced_at']!, _syncedAtMeta),
       );
     }
+    if (data.containsKey('server_revision')) {
+      context.handle(
+        _serverRevisionMeta,
+        serverRevision.isAcceptableOrUnknown(
+          data['server_revision']!,
+          _serverRevisionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_error')) {
+      context.handle(
+        _lastErrorMeta,
+        lastError.isAcceptableOrUnknown(data['last_error']!, _lastErrorMeta),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -5685,6 +5725,14 @@ class $SyncMetadataTableTable extends SyncMetadataTable
         DriftSqlType.dateTime,
         data['${effectivePrefix}synced_at'],
       ),
+      serverRevision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_revision'],
+      )!,
+      lastError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_error'],
+      ),
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -5704,6 +5752,8 @@ class SyncMetadataRow extends DataClass implements Insertable<SyncMetadataRow> {
   final String entityId;
   final String syncStatus;
   final DateTime? syncedAt;
+  final int serverRevision;
+  final String? lastError;
   final DateTime updatedAt;
   const SyncMetadataRow({
     required this.id,
@@ -5711,6 +5761,8 @@ class SyncMetadataRow extends DataClass implements Insertable<SyncMetadataRow> {
     required this.entityId,
     required this.syncStatus,
     this.syncedAt,
+    required this.serverRevision,
+    this.lastError,
     required this.updatedAt,
   });
   @override
@@ -5722,6 +5774,10 @@ class SyncMetadataRow extends DataClass implements Insertable<SyncMetadataRow> {
     map['sync_status'] = Variable<String>(syncStatus);
     if (!nullToAbsent || syncedAt != null) {
       map['synced_at'] = Variable<DateTime>(syncedAt);
+    }
+    map['server_revision'] = Variable<int>(serverRevision);
+    if (!nullToAbsent || lastError != null) {
+      map['last_error'] = Variable<String>(lastError);
     }
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -5736,6 +5792,10 @@ class SyncMetadataRow extends DataClass implements Insertable<SyncMetadataRow> {
       syncedAt: syncedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(syncedAt),
+      serverRevision: Value(serverRevision),
+      lastError: lastError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastError),
       updatedAt: Value(updatedAt),
     );
   }
@@ -5751,6 +5811,8 @@ class SyncMetadataRow extends DataClass implements Insertable<SyncMetadataRow> {
       entityId: serializer.fromJson<String>(json['entityId']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
       syncedAt: serializer.fromJson<DateTime?>(json['syncedAt']),
+      serverRevision: serializer.fromJson<int>(json['serverRevision']),
+      lastError: serializer.fromJson<String?>(json['lastError']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -5763,6 +5825,8 @@ class SyncMetadataRow extends DataClass implements Insertable<SyncMetadataRow> {
       'entityId': serializer.toJson<String>(entityId),
       'syncStatus': serializer.toJson<String>(syncStatus),
       'syncedAt': serializer.toJson<DateTime?>(syncedAt),
+      'serverRevision': serializer.toJson<int>(serverRevision),
+      'lastError': serializer.toJson<String?>(lastError),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -5773,6 +5837,8 @@ class SyncMetadataRow extends DataClass implements Insertable<SyncMetadataRow> {
     String? entityId,
     String? syncStatus,
     Value<DateTime?> syncedAt = const Value.absent(),
+    int? serverRevision,
+    Value<String?> lastError = const Value.absent(),
     DateTime? updatedAt,
   }) => SyncMetadataRow(
     id: id ?? this.id,
@@ -5780,6 +5846,8 @@ class SyncMetadataRow extends DataClass implements Insertable<SyncMetadataRow> {
     entityId: entityId ?? this.entityId,
     syncStatus: syncStatus ?? this.syncStatus,
     syncedAt: syncedAt.present ? syncedAt.value : this.syncedAt,
+    serverRevision: serverRevision ?? this.serverRevision,
+    lastError: lastError.present ? lastError.value : this.lastError,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   SyncMetadataRow copyWithCompanion(SyncMetadataTableCompanion data) {
@@ -5793,6 +5861,10 @@ class SyncMetadataRow extends DataClass implements Insertable<SyncMetadataRow> {
           ? data.syncStatus.value
           : this.syncStatus,
       syncedAt: data.syncedAt.present ? data.syncedAt.value : this.syncedAt,
+      serverRevision: data.serverRevision.present
+          ? data.serverRevision.value
+          : this.serverRevision,
+      lastError: data.lastError.present ? data.lastError.value : this.lastError,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -5805,14 +5877,24 @@ class SyncMetadataRow extends DataClass implements Insertable<SyncMetadataRow> {
           ..write('entityId: $entityId, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('syncedAt: $syncedAt, ')
+          ..write('serverRevision: $serverRevision, ')
+          ..write('lastError: $lastError, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, entityType, entityId, syncStatus, syncedAt, updatedAt);
+  int get hashCode => Object.hash(
+    id,
+    entityType,
+    entityId,
+    syncStatus,
+    syncedAt,
+    serverRevision,
+    lastError,
+    updatedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5822,6 +5904,8 @@ class SyncMetadataRow extends DataClass implements Insertable<SyncMetadataRow> {
           other.entityId == this.entityId &&
           other.syncStatus == this.syncStatus &&
           other.syncedAt == this.syncedAt &&
+          other.serverRevision == this.serverRevision &&
+          other.lastError == this.lastError &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -5831,6 +5915,8 @@ class SyncMetadataTableCompanion extends UpdateCompanion<SyncMetadataRow> {
   final Value<String> entityId;
   final Value<String> syncStatus;
   final Value<DateTime?> syncedAt;
+  final Value<int> serverRevision;
+  final Value<String?> lastError;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
   const SyncMetadataTableCompanion({
@@ -5839,6 +5925,8 @@ class SyncMetadataTableCompanion extends UpdateCompanion<SyncMetadataRow> {
     this.entityId = const Value.absent(),
     this.syncStatus = const Value.absent(),
     this.syncedAt = const Value.absent(),
+    this.serverRevision = const Value.absent(),
+    this.lastError = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -5848,6 +5936,8 @@ class SyncMetadataTableCompanion extends UpdateCompanion<SyncMetadataRow> {
     required String entityId,
     required String syncStatus,
     this.syncedAt = const Value.absent(),
+    this.serverRevision = const Value.absent(),
+    this.lastError = const Value.absent(),
     required DateTime updatedAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -5861,6 +5951,8 @@ class SyncMetadataTableCompanion extends UpdateCompanion<SyncMetadataRow> {
     Expression<String>? entityId,
     Expression<String>? syncStatus,
     Expression<DateTime>? syncedAt,
+    Expression<int>? serverRevision,
+    Expression<String>? lastError,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
   }) {
@@ -5870,6 +5962,8 @@ class SyncMetadataTableCompanion extends UpdateCompanion<SyncMetadataRow> {
       if (entityId != null) 'entity_id': entityId,
       if (syncStatus != null) 'sync_status': syncStatus,
       if (syncedAt != null) 'synced_at': syncedAt,
+      if (serverRevision != null) 'server_revision': serverRevision,
+      if (lastError != null) 'last_error': lastError,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -5881,6 +5975,8 @@ class SyncMetadataTableCompanion extends UpdateCompanion<SyncMetadataRow> {
     Value<String>? entityId,
     Value<String>? syncStatus,
     Value<DateTime?>? syncedAt,
+    Value<int>? serverRevision,
+    Value<String?>? lastError,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
   }) {
@@ -5890,6 +5986,8 @@ class SyncMetadataTableCompanion extends UpdateCompanion<SyncMetadataRow> {
       entityId: entityId ?? this.entityId,
       syncStatus: syncStatus ?? this.syncStatus,
       syncedAt: syncedAt ?? this.syncedAt,
+      serverRevision: serverRevision ?? this.serverRevision,
+      lastError: lastError ?? this.lastError,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -5913,6 +6011,12 @@ class SyncMetadataTableCompanion extends UpdateCompanion<SyncMetadataRow> {
     if (syncedAt.present) {
       map['synced_at'] = Variable<DateTime>(syncedAt.value);
     }
+    if (serverRevision.present) {
+      map['server_revision'] = Variable<int>(serverRevision.value);
+    }
+    if (lastError.present) {
+      map['last_error'] = Variable<String>(lastError.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -5930,6 +6034,8 @@ class SyncMetadataTableCompanion extends UpdateCompanion<SyncMetadataRow> {
           ..write('entityId: $entityId, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('syncedAt: $syncedAt, ')
+          ..write('serverRevision: $serverRevision, ')
+          ..write('lastError: $lastError, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -10871,6 +10977,8 @@ typedef $$SyncMetadataTableTableCreateCompanionBuilder =
       required String entityId,
       required String syncStatus,
       Value<DateTime?> syncedAt,
+      Value<int> serverRevision,
+      Value<String?> lastError,
       required DateTime updatedAt,
       Value<int> rowid,
     });
@@ -10881,6 +10989,8 @@ typedef $$SyncMetadataTableTableUpdateCompanionBuilder =
       Value<String> entityId,
       Value<String> syncStatus,
       Value<DateTime?> syncedAt,
+      Value<int> serverRevision,
+      Value<String?> lastError,
       Value<DateTime> updatedAt,
       Value<int> rowid,
     });
@@ -10916,6 +11026,16 @@ class $$SyncMetadataTableTableFilterComposer
 
   ColumnFilters<DateTime> get syncedAt => $composableBuilder(
     column: $table.syncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get serverRevision => $composableBuilder(
+    column: $table.serverRevision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastError => $composableBuilder(
+    column: $table.lastError,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10959,6 +11079,16 @@ class $$SyncMetadataTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get serverRevision => $composableBuilder(
+    column: $table.serverRevision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastError => $composableBuilder(
+    column: $table.lastError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -10992,6 +11122,14 @@ class $$SyncMetadataTableTableAnnotationComposer
 
   GeneratedColumn<DateTime> get syncedAt =>
       $composableBuilder(column: $table.syncedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get serverRevision => $composableBuilder(
+    column: $table.serverRevision,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lastError =>
+      $composableBuilder(column: $table.lastError, builder: (column) => column);
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -11042,6 +11180,8 @@ class $$SyncMetadataTableTableTableManager
                 Value<String> entityId = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
                 Value<DateTime?> syncedAt = const Value.absent(),
+                Value<int> serverRevision = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SyncMetadataTableCompanion(
@@ -11050,6 +11190,8 @@ class $$SyncMetadataTableTableTableManager
                 entityId: entityId,
                 syncStatus: syncStatus,
                 syncedAt: syncedAt,
+                serverRevision: serverRevision,
+                lastError: lastError,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -11060,6 +11202,8 @@ class $$SyncMetadataTableTableTableManager
                 required String entityId,
                 required String syncStatus,
                 Value<DateTime?> syncedAt = const Value.absent(),
+                Value<int> serverRevision = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
                 required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
               }) => SyncMetadataTableCompanion.insert(
@@ -11068,6 +11212,8 @@ class $$SyncMetadataTableTableTableManager
                 entityId: entityId,
                 syncStatus: syncStatus,
                 syncedAt: syncedAt,
+                serverRevision: serverRevision,
+                lastError: lastError,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
