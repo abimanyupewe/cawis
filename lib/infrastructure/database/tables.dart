@@ -264,6 +264,8 @@ class SyncMetadataTable extends Table {
   TextColumn get entityId => text()();
   TextColumn get syncStatus => text()();
   DateTimeColumn get syncedAt => dateTime().nullable()();
+  IntColumn get serverRevision => integer().withDefault(const Constant(0))();
+  TextColumn get lastError => text().nullable()();
   DateTimeColumn get updatedAt => dateTime()();
 
   @override

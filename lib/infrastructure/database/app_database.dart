@@ -71,16 +71,46 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
+      for (final (table, type, softDelete, timestamp) in const [
+        ('accounts', 'account', true, 'updated_at'),
+        ('categories', 'category', true, 'updated_at'),
+        ('transfer_groups', 'transfer_group', true, 'updated_at'),
+        ('transactions', 'transaction', true, 'updated_at'),
+        ('pockets', 'pocket', true, 'updated_at'),
+        ('pocket_transactions', 'pocket_transaction', false, 'created_at'),
+        ('budgets', 'budget', true, 'updated_at'),
+        ('financial_goals', 'financial_goal', true, 'updated_at'),
+        ('goal_contributions', 'goal_contribution', false, 'created_at'),
+      ]) {
+        final deleted = softDelete ? 'NEW.deleted_at IS NOT NULL' : '0';
+        for (final event in ['INSERT', 'UPDATE']) {
+          await customStatement(
+            '''CREATE TRIGGER IF NOT EXISTS sync_${table}_${event.toLowerCase()} AFTER $event ON $table
+          WHEN COALESCE((SELECT value FROM app_settings WHERE key='sync_remote_apply'),'false')!='true'
+          BEGIN
+            INSERT INTO sync_metadata(id,entity_type,entity_id,sync_status,updated_at)
+            VALUES('$type:' || NEW.id,'$type',NEW.id,CASE WHEN $deleted THEN 'PENDING_DELETE' ELSE 'PENDING_SYNC' END,NEW.$timestamp)
+            ON CONFLICT(entity_type,entity_id) DO UPDATE SET sync_status=excluded.sync_status,last_error=NULL,updated_at=excluded.updated_at;
+          END''',
+          );
+        }
+      }
     },
     onCreate: (m) async {
       await m.createAll();
       await seedDefaultCategories(this);
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(syncMetadataTable, syncMetadataTable.serverRevision);
+        await m.addColumn(syncMetadataTable, syncMetadataTable.lastError);
+      }
     },
   );
 }

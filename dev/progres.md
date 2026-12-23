@@ -23,7 +23,8 @@ Catatan progres per fase. Satu fase = satu branch. Commit/merge dilakukan manual
 | 4 | `feat/phase-4-budgets-goals` | Selesai (menunggu review/merge) | Budget (periode, progress, peringatan, overbudget tetap boleh) & Financial Goals (target, deadline, pocket opsional, kontribusi, auto-complete) |
 | 5 | `feat/phase-5-reports-security` | Selesai (menunggu review/merge) | Onboarding (5 ilustrasi maskot), laporan bulanan, Profile/settings, hide balance, PIN/biometrik |
 | 6 | `feat/phase-6-notification-tracking` | Selesai (menunggu review/merge) | Android notification listener, Dart parser, deteksi duplikat, antrean aman, layar review |
-| 7 | `feat/phase-7-cloud-sync` | Belum | Auth + sync push/pull sesuai `dev/ENDPOINTS.md` |
+| 7 | `feat/phase-7-cloud-sync` | Dalam pengerjaan | Login/register, secure token storage, Drift sync metadata, push/pull, cursor, konflik, dan kontrol Cloud Sync |
+| 7 | `feat/phase-7-cloud-sync` | Dalam pengerjaan | Auth + sync push/pull sesuai `dev/ENDPOINTS.md` |
 | 8 | `feat/phase-8-rust-core` (opsional) | Belum | Crate Rust `cawis_core` + `flutter_rust_bridge` |
 
 ## Fase 4 — Budget & Financial Goals (`feat/phase-4-budgets-goals`)
@@ -51,6 +52,21 @@ Catatan:
 - Belum ada `git commit`/`merge` (dilakukan pemilik repo).
 - Notifikasi pencapaian goal (FR-GOL-007) belum ada; status `Completed` sudah dihitung otomatis, notifikasi menyusul di Fase 6.
 - Goal yang terhubung pocket tidak menambah total aset; kontribusi goal belum memindahkan dana pocket secara otomatis.
+
+## Fase 7 — Cloud Sync (`feat/phase-7-cloud-sync`)
+
+Tanggal mulai: 2026-12-23
+
+Ruang lingkup: autentikasi opsional, token di secure storage, sync push/pull dengan idempotency/cursor/revision sesuai dev/ENDPOINTS.md, serta metadata lokal dan status konflik.
+
+Progress 2026-12-23:
+- Secure storage untuk access/refresh token dan rotasi refresh; password tidak disimpan. Sign out menghapus sesi lokal walau request logout gagal.
+- Cloud Sync page dengan login/register, enable/disable, sync manual, dan retry gagal yang secara eksplisit memakai nilai lokal.
+- Metadata sync menyimpan server revision/error; migrasi schema v1 ke v2. Trigger menandai perubahan lokal pada sembilan entity contract dan menahan push ulang saat pull menerapkan remote.
+- Push batch (maksimal 100) memakai operation ID dan idempotency key deterministik; pull menerapkan cursor per halaman dalam transaksi. Konflik/reject mempertahankan nilai lokal dan masuk SYNC_FAILED.
+- Batas kontrak: payload API kategori tidak membawa icon/color, dan account tidak membawa archive state; field tersebut tidak ikut tersinkron.
+
+Verifikasi: Drift codegen berhasil, `dart analyze` tanpa issue, dan `git diff --check` bersih. Belum ada tes integrasi terhadap backend.
 
 ## Fase 6 — Notification Tracking (`feat/phase-6-notification-tracking`)
 

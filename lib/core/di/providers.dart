@@ -19,6 +19,7 @@ import '../../infrastructure/repositories/notification_review_repository_impl.da
 import '../../infrastructure/repositories/pocket_repository_impl.dart';
 import '../../infrastructure/repositories/transaction_repository_impl.dart';
 import '../../infrastructure/repositories/transfer_repository_impl.dart';
+import '../../infrastructure/repositories/cloud_sync_service.dart';
 
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase.file();
@@ -54,4 +55,7 @@ final notificationReviewRepositoryProvider =
     );
 final appSettingsRepositoryProvider = Provider<AppSettingsRepository>(
   (ref) => DriftAppSettingsRepository(ref.watch(appDatabaseProvider)),
+);
+final cloudSyncServiceProvider = Provider<CloudSyncService>(
+  (ref) => CloudSyncService(ref.watch(appDatabaseProvider)),
 );
