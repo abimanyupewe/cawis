@@ -27,6 +27,17 @@ CAWIS (personal finance tracker) — Flutter app, Android + web. Product specs l
   core is a late optional phase.
 - Dart SDK ^3.14.2: dot shorthands (`.fromSeed`, `.center`) are used. Follow existing style.
 
+## Config / env
+
+- Compile-time config only (`--dart-define-from-file`), no `flutter_dotenv`.
+  `lib/core/config/app_config.dart` reads `APP_ENV`, `API_BASE_URL`, `ENABLE_SYNC`.
+- Copy `env/development.example.json` to `env/development.json` (gitignored) and run
+  `flutter run --dart-define-from-file=env/development.json`. Defaults target local
+  `http://localhost:3000/api/v1`.
+- Never put secrets (API keys, passwords, tokens) in env files or Dart defines — they
+  can be extracted from the built app. Keep secrets on the backend; runtime tokens go
+  in secure storage.
+
 ## Assets
 
 - Registered in pubspec: `assets/ilustrasi/` (5 mascot images) and `assets/logo/`.
@@ -46,6 +57,7 @@ flutter test
 flutter test test/widget_test.dart
 flutter test --plain-name "splash renders logo"
 flutter run -d chrome              # android/ and web/ are the only platforms
+flutter run -d chrome --dart-define-from-file=env/development.json
 ```
 
 `analysis_options.yaml` excludes `build/`, `android/`, `web/`. The repo may not have

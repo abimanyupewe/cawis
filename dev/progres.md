@@ -38,11 +38,12 @@ Yang dikerjakan:
 - Aset didaftarkan di pubspec (`assets/ilustrasi/`, `assets/logo/`) dan konstanta path di `lib/core/assets.dart`.
 - Logo dipakai untuk ikon Android & web via `flutter_launcher_icons`; splash native Android memakai logo (`launch_logo.png`, `launch_background.xml`, `values-v31/styles.xml`).
 - `test/widget_test.dart` diubah menjadi smoke test splash (logo tampil).
+- Konfigurasi env compile-time: `lib/core/config/app_config.dart` (`APP_ENV`, `API_BASE_URL`, `ENABLE_SYNC` via `String/bool.fromEnvironment`), `env/development.example.json`, `test/core/config/app_config_test.dart`; file `env/*.json` asli di-ignore `.gitignore`. Tanpa `flutter_dotenv`.
 - `AGENTS.md` diperbarui dengan stack & workflow baru.
 
 Verifikasi:
 - `flutter analyze`: No issues found.
-- `flutter test`: 1 test lulus.
+- `flutter test`: 2 test lulus.
 - `dart run flutter_launcher_icons`: sukses generate ikon Android & web.
 
 Catatan:
