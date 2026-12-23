@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../application/use_cases/account_use_cases.dart';
+import '../../application/use_cases/budget_use_cases.dart';
 import '../../application/use_cases/category_use_cases.dart';
+import '../../application/use_cases/goal_use_cases.dart';
 import '../../application/use_cases/pocket_use_cases.dart';
 import '../../application/use_cases/transaction_use_cases.dart';
 import '../../application/use_cases/transfer_use_cases.dart';
@@ -81,4 +83,30 @@ final withdrawFromPocketProvider = Provider<WithdrawFromPocket>(
 );
 final moveBetweenPocketsProvider = Provider<MoveBetweenPockets>(
   (ref) => MoveBetweenPockets(ref.watch(pocketRepositoryProvider)),
+);
+
+final createBudgetProvider = Provider<CreateBudget>(
+  (ref) => CreateBudget(ref.watch(budgetRepositoryProvider)),
+);
+final updateBudgetProvider = Provider<UpdateBudget>(
+  (ref) => UpdateBudget(ref.watch(budgetRepositoryProvider)),
+);
+final deleteBudgetProvider = Provider<DeleteBudget>(
+  (ref) => DeleteBudget(ref.watch(budgetRepositoryProvider)),
+);
+
+final createGoalProvider = Provider<CreateGoal>(
+  (ref) => CreateGoal(ref.watch(financialGoalRepositoryProvider)),
+);
+final updateGoalProvider = Provider<UpdateGoal>(
+  (ref) => UpdateGoal(ref.watch(financialGoalRepositoryProvider)),
+);
+final archiveGoalProvider = Provider<ArchiveGoal>(
+  (ref) => ArchiveGoal(ref.watch(financialGoalRepositoryProvider)),
+);
+final deleteGoalProvider = Provider<DeleteGoal>(
+  (ref) => DeleteGoal(ref.watch(financialGoalRepositoryProvider)),
+);
+final addGoalContributionProvider = Provider<AddGoalContribution>(
+  (ref) => AddGoalContribution(ref.watch(financialGoalRepositoryProvider)),
 );

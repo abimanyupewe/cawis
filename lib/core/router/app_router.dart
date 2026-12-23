@@ -4,9 +4,15 @@ import 'package:go_router/go_router.dart';
 import '../../domain/enums/category_type.dart';
 import '../../presentation/accounts/account_form_page.dart';
 import '../../presentation/accounts/account_pages.dart';
+import '../../presentation/budgets/budget_form_page.dart';
+import '../../presentation/budgets/budgets_page.dart';
 import '../../presentation/categories/categories_page.dart';
 import '../../presentation/categories/category_form_page.dart';
 import '../../presentation/dashboard/dashboard_page.dart';
+import '../../presentation/goals/goal_contribution_page.dart';
+import '../../presentation/goals/goal_detail_page.dart';
+import '../../presentation/goals/goal_form_page.dart';
+import '../../presentation/goals/goals_page.dart';
 import '../../presentation/pockets/pocket_action_page.dart';
 import '../../presentation/pockets/pocket_form_page.dart';
 import '../../presentation/pockets/pocket_pages.dart';
@@ -121,6 +127,39 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           pocketId: state.pathParameters['id']!,
           mode: PocketActionMode.move,
         ),
+      ),
+      GoRoute(
+        path: '/budgets',
+        builder: (context, state) => const BudgetsPage(),
+      ),
+      GoRoute(
+        path: '/budgets/new',
+        builder: (context, state) => const BudgetFormPage(),
+      ),
+      GoRoute(
+        path: '/budgets/:id/edit',
+        builder: (context, state) =>
+            BudgetFormPage(budgetId: state.pathParameters['id']),
+      ),
+      GoRoute(path: '/goals', builder: (context, state) => const GoalsPage()),
+      GoRoute(
+        path: '/goals/new',
+        builder: (context, state) => const GoalFormPage(),
+      ),
+      GoRoute(
+        path: '/goals/:id',
+        builder: (context, state) =>
+            GoalDetailPage(goalId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/goals/:id/edit',
+        builder: (context, state) =>
+            GoalFormPage(goalId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: '/goals/:id/contribute',
+        builder: (context, state) =>
+            GoalContributionPage(goalId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/categories/new',

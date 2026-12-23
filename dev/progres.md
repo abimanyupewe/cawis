@@ -20,11 +20,37 @@ Catatan progres per fase. Satu fase = satu branch. Commit/merge dilakukan manual
 | 1 | `feat/phase-1-domain-data` | Selesai (menunggu review/merge) | Entities/enums/contracts, Drift schema + seed kategori, repository impl, unit test aturan bisnis |
 | 2 | `feat/phase-2-transactions` | Selesai (menunggu review/merge) | Use case + UI Account, Category, Transaction (income/expense/transfer, riwayat/cari/filter) |
 | 3 | `feat/phase-3-dashboard-pockets` | Selesai (menunggu review/merge) | Dashboard (total saldo, income/expense per bulan, overview, pockets, recent transactions) + Pocket (alokasi/withdraw/move/riwayat) |
-| 4 | `feat/phase-4-budgets-goals` | Belum | Budget (periode, progress, peringatan) & Financial Goals |
+| 4 | `feat/phase-4-budgets-goals` | Selesai (menunggu review/merge) | Budget (periode, progress, peringatan, overbudget tetap boleh) & Financial Goals (target, deadline, pocket opsional, kontribusi, auto-complete) |
 | 5 | `feat/phase-5-reports-security` | Belum | Onboarding (5 ilustrasi maskot), laporan/analitik, settings, hide balance, PIN/biometrik |
 | 6 | `feat/phase-6-notification-tracking` | Belum | Kotlin notification listener + parser + duplicate detection + layar review |
 | 7 | `feat/phase-7-cloud-sync` | Belum | Auth + sync push/pull sesuai `dev/ENDPOINTS.md` |
 | 8 | `feat/phase-8-rust-core` (opsional) | Belum | Crate Rust `cawis_core` + `flutter_rust_bridge` |
+
+## Fase 4 — Budget & Financial Goals (`feat/phase-4-budgets-goals`)
+
+Tanggal: 2026-12-23
+
+Yang dikerjakan:
+- Application use cases:
+  - `lib/application/use_cases/budget_use_cases.dart`: Create/Update/Delete Budget; normalisasi periode start/end ke batas hari UTC; validasi nominal, rentang tanggal, kategori EXPENSE aktif (via repository).
+  - `lib/application/use_cases/goal_use_cases.dart`: Create/Update/Archive/Delete Goal + AddGoalContribution; validasi nama/target/amount, tolak kontribusi untuk goal terarsip, auto-set status `COMPLETED` saat target tercapai.
+- Pure service: `lib/application/services/budget_summary.dart` (`BudgetProgress`: remaining, usage, percent, health safe/warning ≥80%/exceeded) dan `goal_summary.dart` (`GoalProgress`: progress, remaining, achieved, effectiveStatus).
+- Providers: `create/update/deleteBudgetProvider`, `create/update/archive/deleteGoalProvider`, `addGoalContributionProvider`; `budgetsProvider`, `budgetProgressProvider`, `goalsProvider`, `goalProgressProvider`; semua ikut di-invalidate di `invalidateFinanceData`.
+- UI:
+  - Budget (`lib/presentation/budgets/`): daftar budget dengan progress bar, sisa/over, persentase, indikator kesehatan; form create/edit (kategori expense, nominal, periode, hapus dengan konfirmasi).
+  - Goals (`lib/presentation/goals/`): daftar goal + progress/status/deadline; detail dengan info target, kontribusi, sisa, pocket terhubung, progress bar; form create/edit (deadline opsional + clear, pocket opsional); form tambah kontribusi; archive & delete.
+  - Dashboard: tambah section **Budgets** dan **Financial Goals** (maks 3 + See all) di `lib/presentation/dashboard/dashboard_page.dart`; total aset tetap hanya saldo akun.
+- Router menambah `/budgets`, `/budgets/new`, `/budgets/:id/edit`, `/goals`, `/goals/new`, `/goals/:id`, `/goals/:id/edit`, `/goals/:id/contribute`.
+- Tests: `test/application/budget_goal_use_cases_test.dart` (validasi budget, spent periode, overbudget tetap tercatat, health, goal kontribusi & auto-complete, archive/missing pocket), `test/presentation/budget_goal_form_test.dart`, seluruh test lama tetap lulus.
+
+Verifikasi:
+- `flutter analyze`: No issues found.
+- `flutter test`: 38 test lulus.
+
+Catatan:
+- Belum ada `git commit`/`merge` (dilakukan pemilik repo).
+- Notifikasi pencapaian goal (FR-GOL-007) belum ada; status `Completed` sudah dihitung otomatis, notifikasi menyusul di Fase 6.
+- Goal yang terhubung pocket tidak menambah total aset; kontribusi goal belum memindahkan dana pocket secara otomatis.
 
 ## Fase 3 — Dashboard & Pocket (`feat/phase-3-dashboard-pockets`)
 

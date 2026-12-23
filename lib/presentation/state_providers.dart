@@ -1,9 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../application/services/budget_summary.dart';
 import '../application/services/dashboard_summary.dart';
+import '../application/services/goal_summary.dart';
 import '../core/di/providers.dart';
 import '../domain/entities/account.dart';
+import '../domain/entities/budget.dart';
 import '../domain/entities/category.dart';
+import '../domain/entities/financial_goal.dart';
 import '../domain/entities/pocket.dart';
 import '../domain/entities/pocket_transaction.dart';
 import '../domain/entities/transaction.dart';
@@ -49,6 +53,41 @@ final pocketHistoryProvider =
           ref.watch(pocketRepositoryProvider).getHistory(pocketId),
     );
 
+final budgetProgressProvider = FutureProvider<List<BudgetProgress>>((
+  ref,
+) async {
+  final repository = ref.watch(budgetRepositoryProvider);
+  final budgets = await ref.watch(budgetsProvider.future);
+  return [
+    for (final budget in budgets)
+      BudgetProgress(
+        budget: budget,
+        spent: await repository.getSpent(budget.id),
+      ),
+  ];
+});
+
+final goalProgressProvider = FutureProvider<List<GoalProgress>>((ref) async {
+  final repository = ref.watch(financialGoalRepositoryProvider);
+  final goals = await ref.watch(goalsProvider.future);
+  return [
+    for (final goal in goals)
+      GoalProgress(
+        goal: goal,
+        contributed: await repository.getContributed(goal.id),
+      ),
+  ];
+});
+
+final budgetsProvider = FutureProvider<List<Budget>>(
+  (ref) => ref.watch(budgetRepositoryProvider).getAll(),
+);
+
+final goalsProvider = FutureProvider<List<FinancialGoal>>(
+  (ref) =>
+      ref.watch(financialGoalRepositoryProvider).getAll(includeArchived: true),
+);
+
 final hideBalanceProvider = FutureProvider<bool>(
   (ref) async =>
       await ref.watch(appSettingsRepositoryProvider).get('hide_balance') ==
@@ -93,6 +132,10 @@ void invalidateFinanceData(WidgetRef ref) {
   ref.invalidate(pocketBalancesProvider);
   ref.invalidate(pocketHistoryProvider);
   ref.invalidate(dashboardSummaryProvider);
+  ref.invalidate(budgetsProvider);
+  ref.invalidate(budgetProgressProvider);
+  ref.invalidate(goalsProvider);
+  ref.invalidate(goalProgressProvider);
   ref.invalidate(categoriesProvider);
   ref.invalidate(transactionsProvider);
   ref.invalidate(transfersProvider);
