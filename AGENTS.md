@@ -1,40 +1,72 @@
 # AGENTS.md — Cawis
 
-Flutter app scaffold for CAWIS (personal finance tracker). Currently a fresh counter
-app (`lib/main.dart`); the real product is specified in `dev/` and not yet implemented.
+CAWIS (personal finance tracker) — Flutter app, Android + web. Product specs live in
+`dev/`; progress per phase is tracked in `dev/progres.md`.
 
-## Gotchas
+## Workflow
 
-- All UI/test imports use `package:material_ui/material_ui.dart`, **not**
-  `package:flutter/material.dart`. The project depends on the `material_ui` package
-  instead of `flutter/material`; keep this in new widgets and tests.
-- Dart SDK ^3.14.2: dot shorthands are used (`.fromSeed(...)`, `MainAxisAlignment.center`
-  written as `.center`). Keep the style consistent with `lib/main.dart`.
-- `analysis_options.yaml` excludes `build/`, `android/`, and `web/` from analysis.
-- The working directory has no `.git`; don't rely on git history.
-- `test/widget_test.dart` smoke-tests the counter in `lib/main.dart`; update it if you
-  replace the home screen.
+- Work is split into phases, one branch per phase (list/status in `dev/progres.md`).
+- **Never commit or merge.** The user handles all git commits/merges. Only edit files on
+  the current branch and update `dev/progres.md` at the end of each phase.
+- Update `dev/progres.md` (status, branch, date, decisions, files, analyze/test result)
+  whenever a phase starts or finishes.
+
+## Stack / conventions
+
+- UI: **Forui** (`forui`) for widgets + `material_ui` for base/platform. Import
+  `package:material_ui/material_ui.dart`, **not** `package:flutter/material.dart`.
+  Wrap content in `FTheme` (see `lib/main.dart`); Forui localizations are configured
+  in `MaterialApp.router`.
+- State: `flutter_riverpod` (`ProviderScope` at root, `ConsumerWidget`).
+- Routing: `go_router`, defined in `lib/core/router/app_router.dart`.
+- Local DB (Fase 1+): SQLite via `drift` + `drift_dev`/`build_runner`.
+- Clean architecture folders: `lib/domain` (entities/contracts, no Flutter/DB/network
+  imports), `lib/application` (use cases/services/dto), `lib/infrastructure`
+  (repositories, Drift, network, native), `lib/presentation` (pages/widgets/providers),
+  `lib/core` (theme, router, assets, DI, errors). Business logic first in Dart; Rust
+  core is a late optional phase.
+- Dart SDK ^3.14.2: dot shorthands (`.fromSeed`, `.center`) are used. Follow existing style.
+
+## Config / env
+
+- Compile-time config only (`--dart-define-from-file`), no `flutter_dotenv`.
+  `lib/core/config/app_config.dart` reads `APP_ENV`, `API_BASE_URL`, `ENABLE_SYNC`.
+- Copy `env/development.example.json` to `env/development.json` (gitignored) and run
+  `flutter run --dart-define-from-file=env/development.json`. Defaults target local
+  `http://localhost:3000/api/v1`.
+- Never put secrets (API keys, passwords, tokens) in env files or Dart defines — they
+  can be extracted from the built app. Keep secrets on the backend; runtime tokens go
+  in secure storage.
+
+## Assets
+
+- Registered in pubspec: `assets/ilustrasi/` (5 mascot images) and `assets/logo/`.
+- Reference paths via `lib/core/assets.dart` (`Assets.*`), never raw strings.
+- Logo (`Assets.logo`): splash screen + app icon only (`flutter_launcher_icons` config
+  in pubspec; regenerate with `dart run flutter_launcher_icons`). Android splash uses
+  `android/app/src/main/res/drawable/launch_logo.png` + `values-v31/styles.xml`.
+- Mascot illustrations: onboarding pages + relevant empty/review/security screens.
 
 ## Commands
 
 ```bash
-flutter pub get                                   # setup
-flutter analyze                                   # lints (uses flutter_lints)
-flutter test                                      # all tests
-flutter test test/widget_test.dart                # single file
-flutter test --plain-name "Counter increments"    # single test by name
-flutter run -d chrome                             # web (android/ and web/ are the only platforms)
+flutter pub get
+dart run flutter_launcher_icons    # after changing logo
+flutter analyze
+flutter test
+flutter test test/widget_test.dart
+flutter test --plain-name "splash renders logo"
+flutter run -d chrome              # android/ and web/ are the only platforms
+flutter run -d chrome --dart-define-from-file=env/development.json
 ```
+
+`analysis_options.yaml` excludes `build/`, `android/`, `web/`. The repo may not have
+committed history; don't rely on git log.
 
 ## Docs in `dev/`
 
-Indonesian-language spec documents describe the intended architecture
-(features, Flutter layers, Rust core engine, Kotlin notification parser, local DB,
-sync protocol). Treat them as design target, not existing code — do not assume
-those modules/directories exist yet.
-
-- `dev/ENDPOINTS.md` — backend API contract: base URL `https://cawis-backend-coral.vercel.app/api/v1`
-  (local `http://localhost:3000`), success `{data, meta:{request_id}}`, error
-  `{error:{code,message,request_id,details}}`, endpoints for auth/users/sync push/pull.
-- `dev/…PRD…`, `dev/…SRS…`, `dev/…SDD…`, `dev/Database Design…` — requirements,
-  Flutter architecture, DB schema/tables/constraints.
+Indonesian specs describe the target architecture (PRD, SRS, SDD, DB design) — not all
+modules exist yet. Follow them for features, DB tables/constraints, and business rules.
+`dev/ENDPOINTS.md` is the backend API contract (base
+`https://cawis-backend-coral.vercel.app/api/v1`, local `http://localhost:3000`,
+responses `{data, meta}` / `{error:{code,message,request_id,details}}`).
