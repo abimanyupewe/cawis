@@ -24,8 +24,7 @@ Catatan progres per fase. Satu fase = satu branch. Commit/merge dilakukan manual
 | 5 | `feat/phase-5-reports-security` | Selesai (menunggu review/merge) | Onboarding (5 ilustrasi maskot), laporan bulanan, Profile/settings, hide balance, PIN/biometrik |
 | 6 | `feat/phase-6-notification-tracking` | Selesai (menunggu review/merge) | Android notification listener, Dart parser, deteksi duplikat, antrean aman, layar review |
 | 7 | `feat/phase-7-cloud-sync` | Dalam pengerjaan | Login/register, secure token storage, Drift sync metadata, push/pull, cursor, konflik, dan kontrol Cloud Sync |
-| 7 | `feat/phase-7-cloud-sync` | Dalam pengerjaan | Auth + sync push/pull sesuai `dev/ENDPOINTS.md` |
-| 8 | `feat/phase-8-rust-core` (opsional) | Belum | Crate Rust `cawis_core` + `flutter_rust_bridge` |
+| 8 | `feat/phase-8-rust-core` (opsional) | Dalam pengerjaan | Crate Rust `cawis_core` + `flutter_rust_bridge`; migrasi kalkulasi keuangan ke Rust |
 
 ## Fase 4 — Budget & Financial Goals (`feat/phase-4-budgets-goals`)
 
@@ -67,6 +66,19 @@ Progress 2026-12-23:
 - Batas kontrak: payload API kategori tidak membawa icon/color, dan account tidak membawa archive state; field tersebut tidak ikut tersinkron.
 
 Verifikasi: Drift codegen berhasil, `dart analyze` tanpa issue, dan `git diff --check` bersih. Belum ada tes integrasi terhadap backend.
+
+## Fase 8 — Rust Core (`feat/phase-8-rust-core`)
+
+Tanggal mulai: 2026-12-23
+
+Ruang lingkup awal: Rust Core tertanam di aplikasi Flutter melalui `flutter_rust_bridge`. Flutter tetap menangani UI/orchestration; Rust menangani logic inti. Backend cloud tetap API terpisah.
+
+Progress:
+- Integrasi crate `rust/cawis_core` dan bridge FRB 2.13.0.
+- Kalkulasi saldo akun, saldo pocket, pengeluaran budget, dan total aset dipindahkan ke Rust. Repository Drift dan dashboard memakai façade bridge.
+- Ada fallback Dart untuk web dan test tanpa runtime native Rust.
+- Web/WASM dan perpindahan modul logic lain belum dikerjakan.
+- Build Android debug berhasil; `cargo check` dan `dart analyze` bersih.
 
 ## Fase 6 — Notification Tracking (`feat/phase-6-notification-tracking`)
 

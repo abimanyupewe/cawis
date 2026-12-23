@@ -4,9 +4,9 @@ import '../../domain/contracts/pocket_repository.dart';
 import '../../domain/entities/pocket.dart';
 import '../../domain/entities/pocket_transaction.dart';
 import '../../domain/enums/pocket_transaction_type.dart';
-import '../../domain/services/finance_calculator.dart';
 import '../../domain/services/financial_validators.dart';
 import '../database/app_database.dart';
+import '../rust/rust_finance.dart';
 import 'mappers.dart';
 
 class DriftPocketRepository implements PocketRepository {
@@ -65,7 +65,7 @@ class DriftPocketRepository implements PocketRepository {
 
   @override
   Future<int> getBalance(String pocketId) async {
-    return FinanceCalculator.pocketBalance(await getHistory(pocketId));
+    return RustFinance.pocketBalance(await getHistory(pocketId));
   }
 
   @override

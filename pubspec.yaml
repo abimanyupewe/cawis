@@ -47,6 +47,9 @@ dependencies:
   cryptography: ^2.9.0
   sqlite3: ^3.9.3
   flutter_secure_storage: ^11.2.0
+  flutter_rust_bridge: 2.13.0
+  cawis_core:
+    path: rust_builder
 
 dev_dependencies:
   flutter_test:
