@@ -39,10 +39,14 @@ dependencies:
   flutter_riverpod: ^3.5.0
   go_router: ^18.2.1
   drift: ^2.36.0
-  sqlite3_flutter_libs: ^0.6.0+eol
   path_provider: ^2.1.7
   path: ^1.9.1
   uuid: ^4.7.0
+  crypto: ^3.0.8
+  local_auth: ^3.0.4
+  cryptography: ^2.9.0
+  sqlite3: ^3.9.3
+  flutter_secure_storage: ^11.2.0
 
 dev_dependencies:
   flutter_test:
@@ -67,6 +71,11 @@ flutter:
   assets:
     - assets/ilustrasi/
     - assets/logo/
+
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc
 
 # Regenerate Android/web launcher icons: dart run flutter_launcher_icons
 flutter_launcher_icons:

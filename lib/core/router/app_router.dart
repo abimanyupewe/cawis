@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/di/providers.dart';
 import '../../domain/enums/category_type.dart';
 import '../../presentation/accounts/account_form_page.dart';
 import '../../presentation/accounts/account_pages.dart';
@@ -9,6 +10,7 @@ import '../../presentation/budgets/budgets_page.dart';
 import '../../presentation/categories/categories_page.dart';
 import '../../presentation/categories/category_form_page.dart';
 import '../../presentation/dashboard/dashboard_page.dart';
+import '../../presentation/onboarding/onboarding_page.dart';
 import '../../presentation/goals/goal_contribution_page.dart';
 import '../../presentation/goals/goal_detail_page.dart';
 import '../../presentation/goals/goal_form_page.dart';
@@ -16,6 +18,10 @@ import '../../presentation/goals/goals_page.dart';
 import '../../presentation/pockets/pocket_action_page.dart';
 import '../../presentation/pockets/pocket_form_page.dart';
 import '../../presentation/pockets/pocket_pages.dart';
+import '../../presentation/profile/lock_page.dart';
+import '../../presentation/profile/pin_settings_page.dart';
+import '../../presentation/profile/profile_page.dart';
+import '../../presentation/reports/reports_page.dart';
 import '../../presentation/shell/app_shell.dart';
 import '../../presentation/splash/splash_page.dart';
 import '../../presentation/transactions/transaction_form_page.dart';
@@ -25,12 +31,33 @@ import '../../presentation/transactions/transfer_form_page.dart';
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/',
+    redirect: (context, state) async {
+      if (state.uri.path == '/') return null;
+      final settings = ref.read(appSettingsRepositoryProvider);
+      final onboarding = await settings.get('onboarding_completed') == 'true';
+      final pinHash = await settings.get('pin_hash');
+      final path = state.uri.path;
+      if (!onboarding && path != '/' && path != '/onboarding') {
+        return '/onboarding';
+      }
+      if (onboarding && path == '/onboarding') return '/dashboard';
+      if (onboarding && pinHash != null && pinHash.isNotEmpty &&
+          path != '/' && path != '/lock') {
+        return '/lock';
+      }
+      return null;
+    },
     routes: [
       GoRoute(
         path: '/',
         name: 'splash',
         builder: (context, state) => const SplashPage(),
       ),
+      GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => const OnboardingPage(),
+      ),
+      GoRoute(path: '/lock', builder: (context, state) => const LockPage()),
       ShellRoute(
         builder: (context, state, child) =>
             AppShell(location: state.uri.path, child: child),
@@ -42,6 +69,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/transactions',
             builder: (context, state) => const TransactionsPage(),
+          ),
+          GoRoute(
+            path: '/pockets',
+            builder: (context, state) => const PocketsPage(),
+          ),
+          GoRoute(
+            path: '/goals',
+            builder: (context, state) => const GoalsPage(),
+          ),
+          GoRoute(
+            path: '/profile',
+            builder: (context, state) => const ProfilePage(),
           ),
           GoRoute(
             path: '/accounts',
@@ -90,8 +129,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             AccountFormPage(accountId: state.pathParameters['id']),
       ),
       GoRoute(
-        path: '/pockets',
-        builder: (context, state) => const PocketsPage(),
+        path: '/profile/pin',
+        builder: (context, state) => const PinSettingsPage(),
+      ),
+      GoRoute(
+        path: '/reports',
+        builder: (context, state) => const ReportsPage(),
       ),
       GoRoute(
         path: '/pockets/new',
@@ -141,7 +184,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             BudgetFormPage(budgetId: state.pathParameters['id']),
       ),
-      GoRoute(path: '/goals', builder: (context, state) => const GoalsPage()),
       GoRoute(
         path: '/goals/new',
         builder: (context, state) => const GoalFormPage(),

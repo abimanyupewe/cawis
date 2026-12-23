@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../application/services/budget_summary.dart';
 import '../application/services/dashboard_summary.dart';
 import '../application/services/goal_summary.dart';
+import '../application/services/security_settings.dart';
 import '../core/di/providers.dart';
 import '../domain/entities/account.dart';
 import '../domain/entities/budget.dart';
@@ -87,6 +88,18 @@ final goalsProvider = FutureProvider<List<FinancialGoal>>(
   (ref) =>
       ref.watch(financialGoalRepositoryProvider).getAll(includeArchived: true),
 );
+
+final securitySettingsProvider = FutureProvider<SecuritySettings>((ref) async {
+  final repository = ref.watch(appSettingsRepositoryProvider);
+  final onboarding = await repository.get('onboarding_completed');
+  final pinHash = await repository.get('pin_hash');
+  final biometric = await repository.get('biometric_enabled');
+  return SecuritySettings(
+    onboardingCompleted: onboarding == 'true',
+    pinEnabled: pinHash != null && pinHash.isNotEmpty,
+    biometricEnabled: biometric == 'true',
+  );
+});
 
 final hideBalanceProvider = FutureProvider<bool>(
   (ref) async =>

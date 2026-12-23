@@ -21,7 +21,7 @@ Catatan progres per fase. Satu fase = satu branch. Commit/merge dilakukan manual
 | 2 | `feat/phase-2-transactions` | Selesai (menunggu review/merge) | Use case + UI Account, Category, Transaction (income/expense/transfer, riwayat/cari/filter) |
 | 3 | `feat/phase-3-dashboard-pockets` | Selesai (menunggu review/merge) | Dashboard (total saldo, income/expense per bulan, overview, pockets, recent transactions) + Pocket (alokasi/withdraw/move/riwayat) |
 | 4 | `feat/phase-4-budgets-goals` | Selesai (menunggu review/merge) | Budget (periode, progress, peringatan, overbudget tetap boleh) & Financial Goals (target, deadline, pocket opsional, kontribusi, auto-complete) |
-| 5 | `feat/phase-5-reports-security` | Belum | Onboarding (5 ilustrasi maskot), laporan/analitik, settings, hide balance, PIN/biometrik |
+| 5 | `feat/phase-5-reports-security` | Selesai (menunggu review/merge) | Onboarding (5 ilustrasi maskot), laporan bulanan, Profile/settings, hide balance, PIN/biometrik |
 | 6 | `feat/phase-6-notification-tracking` | Belum | Kotlin notification listener + parser + duplicate detection + layar review |
 | 7 | `feat/phase-7-cloud-sync` | Belum | Auth + sync push/pull sesuai `dev/ENDPOINTS.md` |
 | 8 | `feat/phase-8-rust-core` (opsional) | Belum | Crate Rust `cawis_core` + `flutter_rust_bridge` |
@@ -51,6 +51,33 @@ Catatan:
 - Belum ada `git commit`/`merge` (dilakukan pemilik repo).
 - Notifikasi pencapaian goal (FR-GOL-007) belum ada; status `Completed` sudah dihitung otomatis, notifikasi menyusul di Fase 6.
 - Goal yang terhubung pocket tidak menambah total aset; kontribusi goal belum memindahkan dana pocket secara otomatis.
+
+## Fase 5 — Reports & Security (`feat/phase-5-reports-security`)
+
+Tanggal: 2026-12-23
+
+Yang dikerjakan:
+- Onboarding 5 halaman memakai ilustrasi maskot, navigasi next/skip, dan status selesai tersimpan di `app_settings`; splash mengarahkan pengguna baru ke onboarding.
+- Laporan bulanan (`lib/application/services/report_calculator.dart`, `lib/presentation/reports/reports_page.dart`): income, expense, cashflow, distribusi expense per kategori, ringkasan 6 bulan, dan perbandingan bulan sebelumnya. Transfer internal dikecualikan; nominal mengikuti hide balance.
+- Profile sebagai akses ke pengaturan hide balance, PIN, biometrik, accounts, categories, budgets, reports, dan informasi penyimpanan lokal/sync.
+- PIN 4–6 digit memakai Argon2id (19 MiB, 2 iterasi, paralelisme 1); PIN/hash tidak pernah menyimpan plaintext. Hash SHA-256 lama tetap bisa diverifikasi dan otomatis di-upgrade setelah unlock berhasil. Layar lock muncul saat startup dan setelah aplikasi kembali dari background.
+- Database Android dienkripsi dengan SQLite3MultipleCiphers. Kunci acak 256-bit disimpan melalui Android Keystore (`flutter_secure_storage`); database lama dienkripsi lewat salinan sementara dan baru dihapus setelah hasilnya diverifikasi.
+- Biometric unlock memakai `local_auth`; opsi hanya aktif bila PIN sudah dibuat dan perangkat melaporkan dukungan. Android menggunakan `FlutterFragmentActivity` dan permission `USE_BIOMETRIC`.
+- Router menjaga onboarding untuk pengguna baru serta mengarahkan pengguna dengan PIN ke lock sebelum halaman lain.
+- Update `test/widget_test.dart` untuk menandai onboarding selesai pada skenario splash menuju dashboard.
+
+Verifikasi:
+- `flutter analyze`: No issues found.
+- `flutter test`: 41 test lulus (termasuk verifikasi Argon2id, upgrade hash lama, dan migrasi database terenkripsi).
+- `flutter build apk --debug`: berhasil.
+- `git diff --check`: bersih.
+
+Catatan:
+- Belum ada `git commit`/`merge` (dilakukan pemilik repo).
+- Argon2id memakai baseline OWASP; PIN 4–6 digit tetap memiliki ruang tebak kecil.
+- Enkripsi database diterapkan pada build native Android. `flutter build web` gagal karena implementasi DB mengimpor `drift/native.dart`/`dart:ffi`; web tidak memiliki database terenkripsi dan sebelumnya juga belum dapat build dengan koneksi DB ini.
+- Android Auto Backup dimatikan agar file DB dan kunci Keystore tidak dipulihkan secara terpisah; backup aplikasi perlu dirancang bersama cloud sync.
+- Biometrik hanya menambah jalur unlock lokal; PIN tetap tersedia sebagai fallback.
 
 ## Fase 3 — Dashboard & Pocket (`feat/phase-3-dashboard-pockets`)
 
