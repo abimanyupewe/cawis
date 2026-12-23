@@ -10,10 +10,12 @@ class AppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final index = location.startsWith('/accounts')
+    final index = location.startsWith('/transactions')
         ? 1
-        : location.startsWith('/categories')
+        : location.startsWith('/accounts')
         ? 2
+        : location.startsWith('/categories')
+        ? 3
         : 0;
 
     return FScaffold(
@@ -21,22 +23,27 @@ class AppShell extends StatelessWidget {
       footer: FBottomNavigationBar(
         index: index,
         onChange: (i) => context.go(switch (i) {
-          0 => '/transactions',
-          1 => '/accounts',
+          0 => '/dashboard',
+          1 => '/transactions',
+          2 => '/accounts',
           _ => '/categories',
         }),
-        children: [
+        children: const [
           FBottomNavigationBarItem(
-            icon: const Icon(Icons.receipt_long),
-            label: const Text('Transactions'),
+            icon: Icon(Icons.dashboard),
+            label: Text('Dashboard'),
           ),
           FBottomNavigationBarItem(
-            icon: const Icon(Icons.account_balance_wallet),
-            label: const Text('Accounts'),
+            icon: Icon(Icons.receipt_long),
+            label: Text('Transactions'),
           ),
           FBottomNavigationBarItem(
-            icon: const Icon(Icons.category),
-            label: const Text('Categories'),
+            icon: Icon(Icons.account_balance_wallet),
+            label: Text('Accounts'),
+          ),
+          FBottomNavigationBarItem(
+            icon: Icon(Icons.category),
+            label: Text('Categories'),
           ),
         ],
       ),

@@ -6,6 +6,10 @@ import '../../presentation/accounts/account_form_page.dart';
 import '../../presentation/accounts/account_pages.dart';
 import '../../presentation/categories/categories_page.dart';
 import '../../presentation/categories/category_form_page.dart';
+import '../../presentation/dashboard/dashboard_page.dart';
+import '../../presentation/pockets/pocket_action_page.dart';
+import '../../presentation/pockets/pocket_form_page.dart';
+import '../../presentation/pockets/pocket_pages.dart';
 import '../../presentation/shell/app_shell.dart';
 import '../../presentation/splash/splash_page.dart';
 import '../../presentation/transactions/transaction_form_page.dart';
@@ -25,6 +29,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state, child) =>
             AppShell(location: state.uri.path, child: child),
         routes: [
+          GoRoute(
+            path: '/dashboard',
+            builder: (context, state) => const DashboardPage(),
+          ),
           GoRoute(
             path: '/transactions',
             builder: (context, state) => const TransactionsPage(),
@@ -74,6 +82,45 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/accounts/:id/edit',
         builder: (context, state) =>
             AccountFormPage(accountId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: '/pockets',
+        builder: (context, state) => const PocketsPage(),
+      ),
+      GoRoute(
+        path: '/pockets/new',
+        builder: (context, state) => const PocketFormPage(),
+      ),
+      GoRoute(
+        path: '/pockets/:id',
+        builder: (context, state) =>
+            PocketDetailPage(pocketId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/pockets/:id/edit',
+        builder: (context, state) =>
+            PocketFormPage(pocketId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: '/pockets/:id/allocate',
+        builder: (context, state) => PocketActionPage(
+          pocketId: state.pathParameters['id']!,
+          mode: PocketActionMode.allocate,
+        ),
+      ),
+      GoRoute(
+        path: '/pockets/:id/withdraw',
+        builder: (context, state) => PocketActionPage(
+          pocketId: state.pathParameters['id']!,
+          mode: PocketActionMode.withdraw,
+        ),
+      ),
+      GoRoute(
+        path: '/pockets/:id/move',
+        builder: (context, state) => PocketActionPage(
+          pocketId: state.pathParameters['id']!,
+          mode: PocketActionMode.move,
+        ),
       ),
       GoRoute(
         path: '/categories/new',

@@ -21,7 +21,7 @@ class _SplashPageState extends State<SplashPage> {
   void initState() {
     super.initState();
     _timer = Timer(const Duration(milliseconds: 800), () {
-      if (mounted) context.go('/transactions');
+      if (mounted) context.go('/dashboard');
     });
   }
 

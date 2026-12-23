@@ -19,12 +19,34 @@ Catatan progres per fase. Satu fase = satu branch. Commit/merge dilakukan manual
 | 0 | `chore/phase-0-foundation` | Selesai (menunggu review/merge) | Fondasi clean architecture, dependency, tema Forui, router, splash, ikon, aset, progres.md |
 | 1 | `feat/phase-1-domain-data` | Selesai (menunggu review/merge) | Entities/enums/contracts, Drift schema + seed kategori, repository impl, unit test aturan bisnis |
 | 2 | `feat/phase-2-transactions` | Selesai (menunggu review/merge) | Use case + UI Account, Category, Transaction (income/expense/transfer, riwayat/cari/filter) |
-| 3 | `feat/phase-3-dashboard-pockets` | Belum | Dashboard, ringkasan laporan, Pocket + alokasi/pindah dana |
+| 3 | `feat/phase-3-dashboard-pockets` | Selesai (menunggu review/merge) | Dashboard (total saldo, income/expense per bulan, overview, pockets, recent transactions) + Pocket (alokasi/withdraw/move/riwayat) |
 | 4 | `feat/phase-4-budgets-goals` | Belum | Budget (periode, progress, peringatan) & Financial Goals |
 | 5 | `feat/phase-5-reports-security` | Belum | Onboarding (5 ilustrasi maskot), laporan/analitik, settings, hide balance, PIN/biometrik |
 | 6 | `feat/phase-6-notification-tracking` | Belum | Kotlin notification listener + parser + duplicate detection + layar review |
 | 7 | `feat/phase-7-cloud-sync` | Belum | Auth + sync push/pull sesuai `dev/ENDPOINTS.md` |
 | 8 | `feat/phase-8-rust-core` (opsional) | Belum | Crate Rust `cawis_core` + `flutter_rust_bridge` |
+
+## Fase 3 — Dashboard & Pocket (`feat/phase-3-dashboard-pockets`)
+
+Tanggal: 2026-12-23
+
+Yang dikerjakan:
+- Application: `lib/application/use_cases/pocket_use_cases.dart` (Create/Update/Archive Pocket, Allocate, Withdraw, Move) dan `lib/application/services/dashboard_summary.dart` (`DashboardCalculator.incomeExpense`, `DashboardSummary`).
+- Provider use case pocket di `lib/core/di/use_case_providers.dart`; provider baru di `lib/presentation/state_providers.dart`: `pocketsProvider`, `pocketBalancesProvider`, `pocketHistoryProvider`, `hideBalanceProvider`, `dashboardSummaryProvider`; `invalidateFinanceData` ikut meng-invalidate semua data pocket/dashboard.
+- Dashboard (`lib/presentation/dashboard/dashboard_page.dart`): sapaan + tanggal, **Total Balance** akun aktif (Pocket tidak ditambahkan ke aset), **Income & Expense** per bulan dengan navigasi bulan + bar overview, **Financial Overview** (net bulan), **My Pockets** (maks 3 + lihat semua), **Recent Transactions** (gabungan transaksi & transfer, 5 terbaru), tombol hide/show saldo yang disimpan di `app_settings` key `hide_balance`.
+- Pocket pages (`lib/presentation/pockets/`): daftar active/archived + saldo, detail + riwayat alokasi, form create/edit, arsipkan, aksi Allocate/Withdraw/Move dengan validasi saldo & pocket aktif.
+- Shell bottom nav 4 tab: Dashboard, Transactions, Accounts, Categories (`lib/presentation/shell/app_shell.dart`); splash diarahkan ke `/dashboard`.
+- Router menambah `/dashboard`, `/pockets`, `/pockets/new`, `/pockets/:id`, `/pockets/:id/edit`, `/pockets/:id/allocate`, `/pockets/:id/withdraw`, `/pockets/:id/move`.
+- Tests: `test/application/pocket_use_cases_test.dart`, `test/application/dashboard_summary_test.dart` (kalkulasi periode, total aset tanpa akun arsip & pocket), `test/presentation/pocket_form_test.dart`, update `test/widget_test.dart` (splash → dashboard).
+
+Verifikasi:
+- `flutter analyze`: No issues found.
+- `flutter test`: 33 test lulus.
+
+Catatan:
+- Belum ada `git commit`/`merge` (dilakukan pemilik repo).
+- Financial Goals belum ditampilkan (belum ada data goal sampai Fase 4); Budget/Goals menyusul.
+- Hide balance baru disimpan di settings lokal; dipakai penuh di Fase 5.
 
 ## Fase 2 — Transaksi & Akun (`feat/phase-2-transactions`)
 
