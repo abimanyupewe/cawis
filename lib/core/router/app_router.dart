@@ -11,6 +11,9 @@ import '../../presentation/categories/categories_page.dart';
 import '../../presentation/categories/category_form_page.dart';
 import '../../presentation/dashboard/dashboard_page.dart';
 import '../../presentation/onboarding/onboarding_page.dart';
+import '../../presentation/notification/notification_review_edit_page.dart';
+import '../../presentation/notification/notification_reviews_page.dart';
+import '../../presentation/notification/notification_tracking_page.dart';
 import '../../presentation/goals/goal_contribution_page.dart';
 import '../../presentation/goals/goal_detail_page.dart';
 import '../../presentation/goals/goal_form_page.dart';
@@ -135,6 +138,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/reports',
         builder: (context, state) => const ReportsPage(),
+      ),
+      GoRoute(
+        path: '/tracking',
+        builder: (context, state) => const NotificationTrackingPage(),
+      ),
+      GoRoute(
+        path: '/tracking/reviews',
+        builder: (context, state) => const NotificationReviewsPage(),
+      ),
+      GoRoute(
+        path: '/tracking/reviews/:id',
+        builder: (context, state) => NotificationReviewEditPage(
+          reviewId: state.pathParameters['id']!,
+        ),
       ),
       GoRoute(
         path: '/pockets/new',

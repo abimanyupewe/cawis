@@ -4,6 +4,7 @@ import '../application/services/budget_summary.dart';
 import '../application/services/dashboard_summary.dart';
 import '../application/services/goal_summary.dart';
 import '../application/services/security_settings.dart';
+import '../application/services/notification_parser.dart';
 import '../core/di/providers.dart';
 import '../domain/entities/account.dart';
 import '../domain/entities/budget.dart';
@@ -11,9 +12,12 @@ import '../domain/entities/category.dart';
 import '../domain/entities/financial_goal.dart';
 import '../domain/entities/pocket.dart';
 import '../domain/entities/pocket_transaction.dart';
+import '../domain/entities/notification_review.dart';
 import '../domain/entities/transaction.dart';
 import '../domain/entities/transfer_group.dart';
 import '../domain/services/finance_calculator.dart';
+import '../domain/enums/notification_review_status.dart';
+import '../infrastructure/notification/notification_platform.dart';
 
 final accountsProvider = FutureProvider<List<Account>>(
   (ref) => ref.watch(accountRepositoryProvider).getAll(includeArchived: true),
@@ -87,6 +91,16 @@ final budgetsProvider = FutureProvider<List<Budget>>(
 final goalsProvider = FutureProvider<List<FinancialGoal>>(
   (ref) =>
       ref.watch(financialGoalRepositoryProvider).getAll(includeArchived: true),
+);
+
+final notificationReviewsProvider = FutureProvider<List<NotificationReview>>(
+  (ref) => ref
+      .watch(notificationReviewRepositoryProvider)
+      .getAll(status: NotificationReviewStatus.pending),
+);
+
+final notificationEventsProvider = Provider<Stream<IncomingNotification>>(
+  (ref) => NotificationPlatform.notifications,
 );
 
 final securitySettingsProvider = FutureProvider<SecuritySettings>((ref) async {
