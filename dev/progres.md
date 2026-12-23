@@ -17,7 +17,7 @@ Catatan progres per fase. Satu fase = satu branch. Commit/merge dilakukan manual
 | Fase | Branch | Status | Ringkasan |
 |---|---|---|---|
 | 0 | `chore/phase-0-foundation` | Selesai (menunggu review/merge) | Fondasi clean architecture, dependency, tema Forui, router, splash, ikon, aset, progres.md |
-| 1 | `feat/phase-1-domain-data` | Belum | Entities/enums/contracts, Drift schema + seed kategori, repository impl, unit test aturan bisnis |
+| 1 | `feat/phase-1-domain-data` | Selesai (menunggu review/merge) | Entities/enums/contracts, Drift schema + seed kategori, repository impl, unit test aturan bisnis |
 | 2 | `feat/phase-2-transactions` | Belum | Use case + UI Account, Category, Transaction (income/expense/transfer, riwayat/cari/filter) |
 | 3 | `feat/phase-3-dashboard-pockets` | Belum | Dashboard, ringkasan laporan, Pocket + alokasi/pindah dana |
 | 4 | `feat/phase-4-budgets-goals` | Belum | Budget (periode, progress, peringatan) & Financial Goals |
@@ -25,6 +25,30 @@ Catatan progres per fase. Satu fase = satu branch. Commit/merge dilakukan manual
 | 6 | `feat/phase-6-notification-tracking` | Belum | Kotlin notification listener + parser + duplicate detection + layar review |
 | 7 | `feat/phase-7-cloud-sync` | Belum | Auth + sync push/pull sesuai `dev/ENDPOINTS.md` |
 | 8 | `feat/phase-8-rust-core` (opsional) | Belum | Crate Rust `cawis_core` + `flutter_rust_bridge` |
+
+## Fase 1 — Domain & Data (`feat/phase-1-domain-data`)
+
+Tanggal: 2026-12-23
+
+Yang dikerjakan:
+- Dependency: `uuid` ditambahkan.
+- Domain: entities (Account, Category, Transaction, TransferGroup, Pocket, PocketTransaction, Budget, FinancialGoal, GoalContribution, NotificationReview, SyncMetadata, AppSetting) dan enums di `lib/domain/enums/`.
+- Contracts: `AccountRepository`, `CategoryRepository`, `TransactionRepository`, `TransferRepository`, `PocketRepository`, `BudgetRepository`, `FinancialGoalRepository`, `AppSettingsRepository` di `lib/domain/contracts/`.
+- Pure services: `FinanceCalculator` (saldo akun, total aset, saldo pocket, pemakaian budget, progress goal) dan `FinancialValidators` (nominal, transfer, withdraw pocket, budget, target goal).
+- Infrastructure Drift: 12 tabel sesuai Database Design (`lib/infrastructure/database/tables.dart`), constraint CHECK/FK/index, `build.yaml` (`store_date_time_values_as_text: true`), `AppDatabase` (file & memory), seed 13 kategori default (8 expense, 5 income).
+- Repository implementations Drift di `lib/infrastructure/repositories/` + mapper, dan provider DI di `lib/core/di/providers.dart`.
+- Tests: `test/domain/finance_calculator_test.dart`, `test/domain/financial_validators_test.dart`, `test/infrastructure/database_test.dart` (seed, saldo/transfer/soft delete, pocket move, budget, goal, settings, constraint DB).
+- Codegen: `dart run build_runner build` menghasilkan `lib/infrastructure/database/app_database.g.dart`.
+- `AGENTS.md` ditambah catatan Drift/build_runner & DI.
+
+Verifikasi:
+- `flutter analyze`: No issues found.
+- `flutter test`: 21 test lulus.
+
+Catatan:
+- Belum ada `git commit`/`merge` (dilakukan pemilik repo).
+- `NotificationReview` & `SyncMetadata` baru entity + tabel; repository-nya menyusul di Fase 6/7.
+- `sqlite3_flutter_libs` masih versi `0.6.0+eol`; pertimbangkan pengganti sebelum build Android final.
 
 ## Fase 0 — Fondasi (`chore/phase-0-foundation`)
 

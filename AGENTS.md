@@ -19,7 +19,13 @@ CAWIS (personal finance tracker) — Flutter app, Android + web. Product specs l
   in `MaterialApp.router`.
 - State: `flutter_riverpod` (`ProviderScope` at root, `ConsumerWidget`).
 - Routing: `go_router`, defined in `lib/core/router/app_router.dart`.
-- Local DB (Fase 1+): SQLite via `drift` + `drift_dev`/`build_runner`.
+- Local DB (Fase 1+): SQLite via `drift` + `drift_dev`/`build_runner`. DateTime columns
+  are stored as ISO 8601 TEXT (`build.yaml`); run `dart run build_runner build` after
+  table changes and keep `app_database.g.dart` in sync.
+- Domain business rules live in pure services (`lib/domain/services/`); repositories
+  validate write constraints with `FinancialValidators`, and Drift enforces DB CHECK/FK
+  constraints. Default categories are seeded on DB create (`infrastructure/database/seed.dart`).
+- DI providers: `lib/core/di/providers.dart` (database + repository providers).
 - Clean architecture folders: `lib/domain` (entities/contracts, no Flutter/DB/network
   imports), `lib/application` (use cases/services/dto), `lib/infrastructure`
   (repositories, Drift, network, native), `lib/presentation` (pages/widgets/providers),
@@ -51,6 +57,7 @@ CAWIS (personal finance tracker) — Flutter app, Android + web. Product specs l
 
 ```bash
 flutter pub get
+dart run build_runner build       # after changing Drift tables/annotations
 dart run flutter_launcher_icons    # after changing logo
 flutter analyze
 flutter test
