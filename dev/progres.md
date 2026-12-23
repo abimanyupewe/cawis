@@ -18,13 +18,40 @@ Catatan progres per fase. Satu fase = satu branch. Commit/merge dilakukan manual
 |---|---|---|---|
 | 0 | `chore/phase-0-foundation` | Selesai (menunggu review/merge) | Fondasi clean architecture, dependency, tema Forui, router, splash, ikon, aset, progres.md |
 | 1 | `feat/phase-1-domain-data` | Selesai (menunggu review/merge) | Entities/enums/contracts, Drift schema + seed kategori, repository impl, unit test aturan bisnis |
-| 2 | `feat/phase-2-transactions` | Belum | Use case + UI Account, Category, Transaction (income/expense/transfer, riwayat/cari/filter) |
+| 2 | `feat/phase-2-transactions` | Selesai (menunggu review/merge) | Use case + UI Account, Category, Transaction (income/expense/transfer, riwayat/cari/filter) |
 | 3 | `feat/phase-3-dashboard-pockets` | Belum | Dashboard, ringkasan laporan, Pocket + alokasi/pindah dana |
 | 4 | `feat/phase-4-budgets-goals` | Belum | Budget (periode, progress, peringatan) & Financial Goals |
 | 5 | `feat/phase-5-reports-security` | Belum | Onboarding (5 ilustrasi maskot), laporan/analitik, settings, hide balance, PIN/biometrik |
 | 6 | `feat/phase-6-notification-tracking` | Belum | Kotlin notification listener + parser + duplicate detection + layar review |
 | 7 | `feat/phase-7-cloud-sync` | Belum | Auth + sync push/pull sesuai `dev/ENDPOINTS.md` |
 | 8 | `feat/phase-8-rust-core` (opsional) | Belum | Crate Rust `cawis_core` + `flutter_rust_bridge` |
+
+## Fase 2 — Transaksi & Akun (`feat/phase-2-transactions`)
+
+Tanggal: 2026-12-23
+
+Yang dikerjakan:
+- Application use cases (`lib/application/use_cases/`): akun (create/update/archive), kategori (create/update/delete dengan guard kategori terpakai), transaksi (create/update/delete + validasi kategori harus sesuai tipe & akun aktif), transfer (create/update/delete + validasi akun aktif/beda akun).
+- Provider use case di `lib/core/di/use_case_providers.dart`.
+- Presentation (Forui + Riverpod):
+  - Shell dengan bottom navigation: Transactions, Accounts, Categories (`lib/presentation/shell/app_shell.dart`).
+  - Accounts: daftar + saldo, detail akun dengan riwayat transaksi/transfer, form create/edit, arsipkan (`lib/presentation/accounts/`).
+  - Categories: daftar per tipe, form create/edit, hapus dengan konfirmasi & proteksi kategori terpakai (`lib/presentation/categories/`).
+  - Transactions: riwayat gabungan transaksi + transfer, cari, filter tipe/akun/kategori/rentang tanggal, form income/expense create/edit/delete, form transfer create/edit/delete (`lib/presentation/transactions/`).
+  - Splash auto-navigate ke `/transactions` setelah 800ms (nanti diganti cek onboarding di Fase 5).
+  - Router `go_router` diperluas (`/transactions`, `/transactions/new`, `/transactions/:id/edit`, `/transfer/new`, `/transfer/:id/edit`, `/accounts`, `/accounts/new`, `/accounts/:id`, `/accounts/:id/edit`, `/categories`, `/categories/new`, `/categories/:id/edit`).
+- Helper format Rupiah (`lib/core/utils/currency.dart`), dialog konfirmasi/pesan & label enum (`lib/presentation/widgets/`).
+- Repository transfer `create` sekarang `insertOnConflictUpdate` agar update transfer dengan id sama berfungsi.
+- Tests: `test/application/use_cases_test.dart`, `test/presentation/transaction_form_test.dart`, update `test/widget_test.dart` (navigasi splash ke shell transaksi).
+
+Verifikasi:
+- `flutter analyze`: No issues found.
+- `flutter test`: 28 test lulus.
+
+Catatan:
+- Belum ada `git commit`/`merge` (dilakukan pemilik repo).
+- Kategori default masih bisa dihapus bila belum dipakai transaksi (sesuai aturan PRD).
+- Dashboard/Pocket/Budget/Goal belum ada (fase berikutnya); tab saat ini 3 (Transactions/Accounts/Categories).
 
 ## Fase 1 — Domain & Data (`feat/phase-1-domain-data`)
 
