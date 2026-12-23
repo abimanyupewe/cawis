@@ -2,13 +2,21 @@ import 'package:cawis/core/di/providers.dart';
 import 'package:cawis/infrastructure/database/app_database.dart';
 import 'package:cawis/infrastructure/repositories/app_settings_repository_impl.dart';
 import 'package:cawis/main.dart';
+import 'package:cawis/presentation/state_providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets('splash renders logo', (WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: CawisApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          notificationEventsProvider.overrideWithValue(const Stream.empty()),
+        ],
+        child: const CawisApp(),
+      ),
+    );
     await tester.pump();
 
     expect(find.byType(Image), findsOneWidget);
@@ -24,7 +32,10 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          notificationEventsProvider.overrideWithValue(const Stream.empty()),
+        ],
         child: const CawisApp(),
       ),
     );

@@ -5,6 +5,7 @@ import '../../domain/contracts/app_settings_repository.dart';
 import '../../domain/contracts/budget_repository.dart';
 import '../../domain/contracts/category_repository.dart';
 import '../../domain/contracts/financial_goal_repository.dart';
+import '../../domain/contracts/notification_review_repository.dart';
 import '../../domain/contracts/pocket_repository.dart';
 import '../../domain/contracts/transaction_repository.dart';
 import '../../domain/contracts/transfer_repository.dart';
@@ -14,6 +15,7 @@ import '../../infrastructure/repositories/app_settings_repository_impl.dart';
 import '../../infrastructure/repositories/budget_repository_impl.dart';
 import '../../infrastructure/repositories/category_repository_impl.dart';
 import '../../infrastructure/repositories/financial_goal_repository_impl.dart';
+import '../../infrastructure/repositories/notification_review_repository_impl.dart';
 import '../../infrastructure/repositories/pocket_repository_impl.dart';
 import '../../infrastructure/repositories/transaction_repository_impl.dart';
 import '../../infrastructure/repositories/transfer_repository_impl.dart';
@@ -45,6 +47,11 @@ final budgetRepositoryProvider = Provider<BudgetRepository>(
 final financialGoalRepositoryProvider = Provider<FinancialGoalRepository>(
   (ref) => DriftFinancialGoalRepository(ref.watch(appDatabaseProvider)),
 );
+final notificationReviewRepositoryProvider =
+    Provider<NotificationReviewRepository>(
+      (ref) =>
+          DriftNotificationReviewRepository(ref.watch(appDatabaseProvider)),
+    );
 final appSettingsRepositoryProvider = Provider<AppSettingsRepository>(
   (ref) => DriftAppSettingsRepository(ref.watch(appDatabaseProvider)),
 );

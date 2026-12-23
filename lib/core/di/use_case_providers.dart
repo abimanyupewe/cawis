@@ -7,6 +7,7 @@ import '../../application/use_cases/goal_use_cases.dart';
 import '../../application/use_cases/pocket_use_cases.dart';
 import '../../application/use_cases/transaction_use_cases.dart';
 import '../../application/use_cases/transfer_use_cases.dart';
+import '../../application/services/notification_processor.dart';
 import 'providers.dart';
 
 final createAccountProvider = Provider<CreateAccount>(
@@ -37,6 +38,14 @@ final createTransactionProvider = Provider<CreateTransaction>(
     ref.watch(transactionRepositoryProvider),
     ref.watch(accountRepositoryProvider),
     ref.watch(categoryRepositoryProvider),
+  ),
+);
+final notificationProcessorProvider = Provider<NotificationProcessor>(
+  (ref) => NotificationProcessor(
+    accounts: ref.watch(accountRepositoryProvider),
+    transactions: ref.watch(transactionRepositoryProvider),
+    reviews: ref.watch(notificationReviewRepositoryProvider),
+    createTransaction: ref.watch(createTransactionProvider),
   ),
 );
 final updateTransactionProvider = Provider<UpdateTransaction>(

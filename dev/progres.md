@@ -22,7 +22,7 @@ Catatan progres per fase. Satu fase = satu branch. Commit/merge dilakukan manual
 | 3 | `feat/phase-3-dashboard-pockets` | Selesai (menunggu review/merge) | Dashboard (total saldo, income/expense per bulan, overview, pockets, recent transactions) + Pocket (alokasi/withdraw/move/riwayat) |
 | 4 | `feat/phase-4-budgets-goals` | Selesai (menunggu review/merge) | Budget (periode, progress, peringatan, overbudget tetap boleh) & Financial Goals (target, deadline, pocket opsional, kontribusi, auto-complete) |
 | 5 | `feat/phase-5-reports-security` | Selesai (menunggu review/merge) | Onboarding (5 ilustrasi maskot), laporan bulanan, Profile/settings, hide balance, PIN/biometrik |
-| 6 | `feat/phase-6-notification-tracking` | Belum | Kotlin notification listener + parser + duplicate detection + layar review |
+| 6 | `feat/phase-6-notification-tracking` | Selesai (menunggu review/merge) | Android notification listener, Dart parser, deteksi duplikat, antrean aman, layar review |
 | 7 | `feat/phase-7-cloud-sync` | Belum | Auth + sync push/pull sesuai `dev/ENDPOINTS.md` |
 | 8 | `feat/phase-8-rust-core` (opsional) | Belum | Crate Rust `cawis_core` + `flutter_rust_bridge` |
 
@@ -51,6 +51,31 @@ Catatan:
 - Belum ada `git commit`/`merge` (dilakukan pemilik repo).
 - Notifikasi pencapaian goal (FR-GOL-007) belum ada; status `Completed` sudah dihitung otomatis, notifikasi menyusul di Fase 6.
 - Goal yang terhubung pocket tidak menambah total aset; kontribusi goal belum memindahkan dana pocket secara otomatis.
+
+## Fase 6 — Notification Tracking (`feat/phase-6-notification-tracking`)
+
+Tanggal mulai: 2026-12-23
+
+Yang dikerjakan:
+- Android NotificationCaptureService menerima notifikasi melalui Notification Access; MainActivity menyediakan MethodChannel untuk status/Settings dan EventChannel untuk event.
+- Notifikasi OTP, autentikasi, PIN, CVV, dan password difilter native sebelum diteruskan. Event transaksi yang menunggu Flutter dienkripsi AES-GCM dengan kunci Android Keystore, antrean dibatasi 100 event, lalu baru dihapus setelah Flutter selesai memprosesnya. Teks mentah tidak masuk database review.
+- Parser Dart mengenali nominal IDR/Rupiah berlabel mata uang dan kata transaksi income/expense. Hasil dengan tipe/nominal tidak pasti, atau tanpa tepat satu account aktif, masuk notification_reviews.
+- Transaksi yang cukup pasti dibuat lewat CreateTransaction, bertipe NOTIFICATION, dan membawa external reference fingerprint untuk mencegah pengulangan. Event diproses serial.
+- Profile mendapat halaman Automatic Tracking untuk status/izin dan daftar review. Pengguna bisa mengisi amount, tipe, account, menyimpan sebagai transaksi, atau mengabaikan review.
+- Repository NotificationReviewRepository, provider DI/state, rute /tracking, /tracking/reviews, dan /tracking/reviews/:id.
+- Tests test/application/notification_tracking_test.dart: expense parsing, OTP ignored, auto-save, duplicate event, dan review item.
+
+Verifikasi:
+- flutter analyze: No issues found.
+- flutter test: 43 test lulus.
+- flutter build apk --debug: berhasil.
+- git diff --check: bersih.
+
+Catatan:
+- Belum ada git commit/merge (dilakukan pemilik repo).
+- Belum diuji pada perangkat Android fisik dengan Notification Access dan notifikasi bank/e-wallet nyata. Parser generik ini tidak menjamin kompatibilitas format provider tertentu; validasi perangkat dan provider perlu dilakukan.
+- Sistem hanya auto-save jika ada tepat satu account aktif; kondisi lain masuk review. Kategori tidak ditebak otomatis.
+- Antrean event native dibatasi 100 notifikasi; event lebih lama dibuang jika aplikasi lama tidak dibuka.
 
 ## Fase 5 — Reports & Security (`feat/phase-5-reports-security`)
 

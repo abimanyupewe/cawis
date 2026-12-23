@@ -171,6 +171,12 @@ class ProfilePage extends ConsumerWidget {
                   title: 'Reports & Analytics',
                   onTap: () => context.push('/reports'),
                 ),
+                const Divider(height: 1),
+                _ActionRow(
+                  icon: Icons.notifications_active_outlined,
+                  title: 'Automatic Tracking',
+                  onTap: () => context.push('/tracking'),
+                ),
               ],
             ),
           ),
