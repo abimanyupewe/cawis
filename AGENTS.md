@@ -35,6 +35,9 @@ CAWIS (personal finance tracker) — Flutter app, Android + web. Product specs l
 - Dashboard summary lives in `lib/application/services/dashboard_summary.dart`; pocket
   balances are never added to total assets. Hide-balance preference is stored in
   `app_settings` under `hide_balance` (`lib/presentation/state_providers.dart`).
+- Budget/goal progress helpers live in `lib/application/services/budget_summary.dart` and
+  `goal_summary.dart`; budget periods are normalized to local day start/end UTC in
+  `budget_use_cases.dart`. Dashboard links to `/budgets` and `/goals`.
 - Clean architecture folders: `lib/domain` (entities/contracts, no Flutter/DB/network
   imports), `lib/application` (use cases/services/dto), `lib/infrastructure`
   (repositories, Drift, network, native), `lib/presentation` (pages/widgets/providers),

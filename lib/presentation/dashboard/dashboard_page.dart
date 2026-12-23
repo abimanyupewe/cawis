@@ -7,6 +7,8 @@ import '../../application/services/dashboard_summary.dart';
 import '../../core/di/providers.dart';
 import '../../core/utils/currency.dart';
 import '../../domain/enums/transaction_type.dart';
+import '../budgets/budgets_page.dart';
+import '../goals/goals_page.dart';
 import '../state_providers.dart';
 import '../widgets/common.dart';
 import '../widgets/labels.dart';
@@ -62,6 +64,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     final hidden = ref.watch(hideBalanceProvider).value ?? false;
     final summary = ref.watch(dashboardSummaryProvider);
     final transactions = ref.watch(transactionsProvider).value ?? const [];
+    final budgetProgress = ref.watch(budgetProgressProvider).value ?? const [];
+    final goalProgress = ref.watch(goalProgressProvider).value ?? const [];
     final accounts = ref.watch(accountsProvider).value ?? const [];
     final categories = ref.watch(categoriesProvider).value ?? const [];
     final accountMap = {for (final a in accounts) a.id: a.name};
@@ -278,6 +282,152 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                                         ),
                                       ),
                                     ],
+                                  ),
+                                ),
+                            ],
+                          ),
+                  ),
+                  const SizedBox(height: 12),
+                  _SectionCard(
+                    title: 'Budgets',
+                    trailing: FButton(
+                      variant: .outline,
+                      size: .sm,
+                      onPress: () => context.push('/budgets'),
+                      child: const Text('See all'),
+                    ),
+                    child: budgetProgress.isEmpty
+                        ? const Text('No budgets yet.')
+                        : Column(
+                            children: [
+                              for (final p in budgetProgress.take(3))
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              p.budget.name ??
+                                                  categoryMap[p
+                                                      .budget
+                                                      .categoryId] ??
+                                                  'Budget',
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                          Text(
+                                            hidden
+                                                ? '••••••'
+                                                : '${p.usagePercent}%',
+                                            style: TextStyle(
+                                              color: budgetHealthColor(
+                                                p.health,
+                                              ),
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 6),
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(4),
+                                        child: LinearProgressIndicator(
+                                          value: p.usage.clamp(0, 1),
+                                          minHeight: 6,
+                                          color: budgetHealthColor(p.health),
+                                          backgroundColor: const Color(
+                                            0xFFE5E7EB,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        hidden
+                                            ? '•••••• / ${formatRupiah(p.budget.amount)}'
+                                            : '${formatRupiah(p.spent)} / ${formatRupiah(p.budget.amount)}',
+                                        style: const TextStyle(fontSize: 12),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ),
+                  ),
+                  const SizedBox(height: 12),
+                  _SectionCard(
+                    title: 'Financial Goals',
+                    trailing: FButton(
+                      variant: .outline,
+                      size: .sm,
+                      onPress: () => context.push('/goals'),
+                      child: const Text('See all'),
+                    ),
+                    child: goalProgress.isEmpty
+                        ? const Text('No goals yet.')
+                        : Column(
+                            children: [
+                              for (final p in goalProgress.take(3))
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () =>
+                                        context.push('/goals/${p.goal.id}'),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                p.goal.name,
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ),
+                                            Text(
+                                              '${p.percent}%',
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 6),
+                                        ClipRRect(
+                                          borderRadius: BorderRadius.circular(
+                                            4,
+                                          ),
+                                          child: LinearProgressIndicator(
+                                            value: p.progress,
+                                            minHeight: 6,
+                                            color: goalStatusColor(
+                                              p.effectiveStatus,
+                                            ),
+                                            backgroundColor: const Color(
+                                              0xFFE5E7EB,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          hidden
+                                              ? '•••••• / ${formatRupiah(p.goal.targetAmount)}'
+                                              : '${formatRupiah(p.contributed)} / ${formatRupiah(p.goal.targetAmount)}',
+                                          style: const TextStyle(fontSize: 12),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                             ],
