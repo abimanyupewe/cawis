@@ -2,8 +2,8 @@ import 'package:drift/drift.dart';
 
 import '../../domain/contracts/account_repository.dart';
 import '../../domain/entities/account.dart';
-import '../../domain/services/finance_calculator.dart';
 import '../database/app_database.dart';
+import '../rust/rust_finance.dart';
 import 'mappers.dart';
 
 class DriftAccountRepository implements AccountRepository {
@@ -77,7 +77,7 @@ class DriftAccountRepository implements AccountRepository {
                   t.destinationAccountId.equals(accountId),
             ))
             .get();
-    return FinanceCalculator.accountBalance(
+    return RustFinance.accountBalance(
       accountId: accountId,
       initialBalance: account.initialBalance,
       transactions: transactions.map(transactionFromRow),
@@ -98,7 +98,7 @@ class DriftAccountRepository implements AccountRepository {
         .toList();
     return {
       for (final account in accounts)
-        account.id: FinanceCalculator.accountBalance(
+        account.id: RustFinance.accountBalance(
           accountId: account.id,
           initialBalance: account.initialBalance,
           transactions: transactions,

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart'
-    show debugPrint, defaultTargetPlatform, TargetPlatform;
+    show debugPrint, defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,8 +14,13 @@ import 'application/services/notification_parser.dart';
 import 'core/di/use_case_providers.dart';
 import 'infrastructure/notification/notification_platform.dart';
 import 'presentation/state_providers.dart';
+import 'infrastructure/rust/rust_finance.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    await RustFinance.initialize();
+  }
   runApp(const ProviderScope(child: CawisApp()));
 }
 

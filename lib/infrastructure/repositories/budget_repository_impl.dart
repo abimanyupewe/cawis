@@ -3,9 +3,9 @@ import 'package:drift/drift.dart';
 import '../../domain/contracts/budget_repository.dart';
 import '../../domain/entities/budget.dart';
 import '../../domain/enums/category_type.dart';
-import '../../domain/services/finance_calculator.dart';
 import '../../domain/services/financial_validators.dart';
 import '../database/app_database.dart';
+import '../rust/rust_finance.dart';
 import 'mappers.dart';
 
 class DriftBudgetRepository implements BudgetRepository {
@@ -91,7 +91,7 @@ class DriftBudgetRepository implements BudgetRepository {
                   t.type.equals(CategoryType.expense.dbValue),
             ))
             .get();
-    return FinanceCalculator.budgetSpent(
+    return RustFinance.budgetSpent(
       budget: budget,
       transactions: transactions.map(transactionFromRow),
     );

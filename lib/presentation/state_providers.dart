@@ -15,9 +15,9 @@ import '../domain/entities/pocket_transaction.dart';
 import '../domain/entities/notification_review.dart';
 import '../domain/entities/transaction.dart';
 import '../domain/entities/transfer_group.dart';
-import '../domain/services/finance_calculator.dart';
 import '../domain/enums/notification_review_status.dart';
 import '../infrastructure/notification/notification_platform.dart';
+import '../infrastructure/rust/rust_finance.dart';
 
 final accountsProvider = FutureProvider<List<Account>>(
   (ref) => ref.watch(accountRepositoryProvider).getAll(includeArchived: true),
@@ -140,7 +140,7 @@ final dashboardSummaryProvider = FutureProvider<DashboardSummary>((ref) async {
   ]..sort((a, b) => b.date.compareTo(a.date));
 
   return DashboardSummary(
-    totalBalance: FinanceCalculator.totalAssets(
+    totalBalance: RustFinance.totalAssets(
       accountIds: activeAccountIds,
       balances: balances,
     ),
