@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../application/use_cases/account_use_cases.dart';
 import '../../application/use_cases/category_use_cases.dart';
+import '../../application/use_cases/pocket_use_cases.dart';
 import '../../application/use_cases/transaction_use_cases.dart';
 import '../../application/use_cases/transfer_use_cases.dart';
 import 'providers.dart';
@@ -61,4 +62,23 @@ final updateTransferProvider = Provider<UpdateTransfer>(
 );
 final deleteTransferProvider = Provider<DeleteTransfer>(
   (ref) => DeleteTransfer(ref.watch(transferRepositoryProvider)),
+);
+
+final createPocketProvider = Provider<CreatePocket>(
+  (ref) => CreatePocket(ref.watch(pocketRepositoryProvider)),
+);
+final updatePocketProvider = Provider<UpdatePocket>(
+  (ref) => UpdatePocket(ref.watch(pocketRepositoryProvider)),
+);
+final archivePocketProvider = Provider<ArchivePocket>(
+  (ref) => ArchivePocket(ref.watch(pocketRepositoryProvider)),
+);
+final allocateToPocketProvider = Provider<AllocateToPocket>(
+  (ref) => AllocateToPocket(ref.watch(pocketRepositoryProvider)),
+);
+final withdrawFromPocketProvider = Provider<WithdrawFromPocket>(
+  (ref) => WithdrawFromPocket(ref.watch(pocketRepositoryProvider)),
+);
+final moveBetweenPocketsProvider = Provider<MoveBetweenPockets>(
+  (ref) => MoveBetweenPockets(ref.watch(pocketRepositoryProvider)),
 );

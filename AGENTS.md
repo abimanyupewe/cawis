@@ -30,7 +30,11 @@ CAWIS (personal finance tracker) — Flutter app, Android + web. Product specs l
 - Presentation uses future providers in `lib/presentation/state_providers.dart`; after
   any write call `invalidateFinanceData(ref)` then navigate. UI text is English for now.
 - Routes are centralized in `lib/core/router/app_router.dart`: shell tabs
-  `/transactions`, `/accounts`, `/categories`; forms/details live outside the shell.
+  `/dashboard`, `/transactions`, `/accounts`, `/categories`; forms/details/pockets live
+  outside the shell. Splash redirects to `/dashboard`.
+- Dashboard summary lives in `lib/application/services/dashboard_summary.dart`; pocket
+  balances are never added to total assets. Hide-balance preference is stored in
+  `app_settings` under `hide_balance` (`lib/presentation/state_providers.dart`).
 - Clean architecture folders: `lib/domain` (entities/contracts, no Flutter/DB/network
   imports), `lib/application` (use cases/services/dto), `lib/infrastructure`
   (repositories, Drift, network, native), `lib/presentation` (pages/widgets/providers),

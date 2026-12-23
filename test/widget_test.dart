@@ -14,7 +14,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('splash navigates to transactions shell', (
+  testWidgets('splash navigates to dashboard shell', (
     WidgetTester tester,
   ) async {
     final db = AppDatabase.memory();
@@ -29,7 +29,9 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
 
-    expect(find.text('Transactions'), findsWidgets);
-    expect(find.text('No transactions found.'), findsOneWidget);
+    expect(find.text('Dashboard'), findsWidgets);
+    expect(find.text('Total Balance'), findsOneWidget);
+    expect(find.text('My Pockets'), findsOneWidget);
+    expect(find.text('No transactions yet.'), findsOneWidget);
   });
 }
