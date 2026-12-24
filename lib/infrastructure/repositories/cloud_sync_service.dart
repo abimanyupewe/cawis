@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/errors/cloud_api_exception.dart';
 import '../database/app_database.dart';
 
 class CloudSyncService {
@@ -403,7 +404,7 @@ class CloudSyncService {
         token: token,
         idempotencyKey: idempotencyKey,
       );
-    } on _ApiException catch (e) {
+    } on CloudApiException catch (e) {
       if (e.statusCode != 401) rethrow;
       await _refresh();
       token = await _storage.read(key: _accessKey);
@@ -469,18 +470,14 @@ class CloudSyncService {
       await response.transform(utf8.decoder).join(),
     ) as Map<String, dynamic>;
     if (response.statusCode >= 400) {
-      throw _ApiException(
-        decoded['error']?['message']?.toString() ??
+      final error = decoded['error'] as Map<String, dynamic>?;
+      throw CloudApiException(
+        error?['message']?.toString() ??
             'Cloud request failed (${response.statusCode}).',
-        response.statusCode,
-        uri: uri,
+        statusCode: response.statusCode,
+        code: error?['code']?.toString(),
       );
     }
     return decoded['data'] as Map<String, dynamic>;
   }
-}
-
-class _ApiException extends HttpException {
-  _ApiException(super.message, this.statusCode, {required super.uri});
-  final int statusCode;
 }

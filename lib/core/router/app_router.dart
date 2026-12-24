@@ -27,7 +27,7 @@ import '../../presentation/profile/profile_page.dart';
 import '../../presentation/profile/cloud_sync_page.dart';
 import '../../presentation/reports/reports_page.dart';
 import '../../presentation/shell/app_shell.dart';
-import '../../presentation/splash/splash_page.dart';
+import '../../presentation/splash/bootstrap_page.dart';
 import '../../presentation/transactions/transaction_form_page.dart';
 import '../../presentation/transactions/transactions_page.dart';
 import '../../presentation/transactions/transfer_form_page.dart';
@@ -58,7 +58,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/',
         name: 'splash',
-        builder: (context, state) => const SplashPage(),
+        builder: (context, state) => const BootstrapPage(),
       ),
       GoRoute(
         path: '/onboarding',

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
@@ -64,17 +66,49 @@ class OnboardingPage extends ConsumerStatefulWidget {
   ConsumerState<OnboardingPage> createState() => _OnboardingPageState();
 }
 
-class _OnboardingPageState extends ConsumerState<OnboardingPage> {
+class _OnboardingPageState extends ConsumerState<OnboardingPage>
+    with WidgetsBindingObserver {
+  static const _autoAdvanceDelay = Duration(seconds: 4);
   final _controller = PageController();
+  Timer? _autoAdvance;
   int _index = 0;
+  bool _finishing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _scheduleAutoAdvance();
+  }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _autoAdvance?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _scheduleAutoAdvance();
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      _autoAdvance?.cancel();
+    }
+  }
+
+  void _scheduleAutoAdvance() {
+    _autoAdvance?.cancel();
+    if (!mounted || _index >= _slides.length - 1) return;
+    _autoAdvance = Timer(_autoAdvanceDelay, _next);
+  }
+
   Future<void> _finish() async {
+    if (_finishing) return;
+    _finishing = true;
+    _autoAdvance?.cancel();
     await ref
         .read(appSettingsRepositoryProvider)
         .set('onboarding_completed', 'true');
@@ -87,6 +121,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       _finish();
       return;
     }
+    _autoAdvance?.cancel();
+    if (!_controller.hasClients) return;
     _controller.nextPage(
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeOut,
@@ -100,7 +136,10 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       child: PageView.builder(
         controller: _controller,
         itemCount: _slides.length,
-        onPageChanged: (i) => setState(() => _index = i),
+        onPageChanged: (i) {
+          setState(() => _index = i);
+          _scheduleAutoAdvance();
+        },
         itemBuilder: (context, i) {
           final slide = _slides[i];
           return ColoredBox(
