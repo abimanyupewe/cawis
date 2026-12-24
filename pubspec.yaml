@@ -50,6 +50,7 @@ dependencies:
   flutter_rust_bridge: 2.13.0
   cawis_core:
     path: rust_builder
+  flutter_native_splash: ^2.4.8
 
 dev_dependencies:
   flutter_test:
@@ -79,6 +80,20 @@ hooks:
   user_defines:
     sqlite3:
       source: sqlite3mc
+
+# Regenerate native splash: dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#FFFFFF"
+  color_dark: "#FFFFFF"
+  image: "assets/logo/Model 2@1x.png"
+  image_dark: "assets/logo/Model 2@1x.png"
+  android_gravity: center
+  web: true
+  android_12:
+    color: "#FFFFFF"
+    color_dark: "#FFFFFF"
+    image: "assets/logo/Model 2@1x.png"
+    image_dark: "assets/logo/Model 2@1x.png"
 
 # Regenerate Android/web launcher icons: dart run flutter_launcher_icons
 flutter_launcher_icons:

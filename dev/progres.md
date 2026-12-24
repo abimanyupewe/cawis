@@ -26,6 +26,27 @@ Catatan progres per fase. Satu fase = satu branch. Commit/merge dilakukan manual
 | 7 | `feat/phase-7-cloud-sync` | Dalam pengerjaan | Login/register, secure token storage, Drift sync metadata, push/pull, cursor, konflik, dan kontrol Cloud Sync |
 | 8 | `feat/phase-8-rust-core` (opsional) | Dalam pengerjaan | Crate Rust `cawis_core` + `flutter_rust_bridge`; migrasi kalkulasi keuangan ke Rust |
 
+## Perbaikan Splash, Onboarding & Auth (`fix/onboarding-splash-auth`)
+
+Tanggal: 2026-12-24
+
+Yang dikerjakan:
+- Splash manual Flutter (`lib/presentation/splash/splash_page.dart`) dan aset splash manual Android (`drawable/launch_logo.png`) dihapus.
+- `flutter_native_splash` ditambahkan sebagai dependency dan dikonfigurasi di `pubspec.yaml` (putih + logo, termasuk Android 12, light/dark, dan web). `lib/main.dart` memanggil `FlutterNativeSplash.preserve`; `lib/presentation/splash/bootstrap_page.dart` membaca status onboarding/PIN lalu memanggil `FlutterNativeSplash.remove()` setelah route dipilih.
+- Onboarding 5 slide kini auto-advance tiap 4 detik untuk slide 1–4, berhenti di slide terakhir, timer reset saat pindah manual, pause saat aplikasi background, dan dibatalkan saat dispose/Skip/Start Now.
+- Auth Cloud Sync dirapikan: `lib/application/services/auth_validator.dart` (email, password 8–128, konfirmasi password), `FTextField.password` dengan toggle visibilitas, validasi sebelum request, pemetaan error 401/409, dan `CloudApiException` publik di `lib/core/errors/cloud_api_exception.dart`.
+- Tests: `test/widget_test.dart` diperbarui untuk bootstrap tanpa splash Flutter + auto-advance onboarding; `test/application/auth_validator_test.dart` ditambahkan.
+
+Verifikasi:
+- `flutter analyze`: No issues found.
+- `flutter test`: 47 test lulus.
+- `flutter build apk --release --split-per-abi`: berhasil; `app-arm64-v8a-release.apk` ±25.7 MB, `armeabi-v7a` ±23.5 MB, `x86_64` ±27.2 MB (dibanding `app-debug.apk` 227 MB).
+
+Catatan:
+- Belum ada git commit/merge (dilakukan pemilik repo).
+- `env/development.json` lokal masih `ENABLE_SYNC=false`; login/register Cloud Sync baru tampil setelah `ENABLE_SYNC=true` dan rebuild. Belum diuji terhadap backend live.
+- PIN/biometrik tetap lokal dan tidak ikut Cloud Sync secara sengaja.
+
 ## Fase 4 — Budget & Financial Goals (`feat/phase-4-budgets-goals`)
 
 Tanggal: 2026-12-23

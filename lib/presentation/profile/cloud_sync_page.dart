@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../application/services/auth_validator.dart';
 import '../../core/config/app_config.dart';
 import '../../core/di/providers.dart';
+import '../../core/errors/cloud_api_exception.dart';
 
 class CloudSyncPage extends ConsumerStatefulWidget {
   const CloudSyncPage({super.key});
@@ -15,6 +17,7 @@ class CloudSyncPage extends ConsumerStatefulWidget {
 class _CloudSyncPageState extends ConsumerState<CloudSyncPage> {
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _confirm = TextEditingController();
   bool _register = false;
   bool _busy = false;
   bool _enabled = false;
@@ -40,7 +43,10 @@ class _CloudSyncPageState extends ConsumerState<CloudSyncPage> {
     });
   }
 
-  Future<void> _run(Future<void> Function() action) async {
+  Future<void> _run(
+    Future<void> Function() action, {
+    String Function(Object error)? describeError,
+  }) async {
     setState(() {
       _busy = true;
       _error = null;
@@ -49,11 +55,66 @@ class _CloudSyncPageState extends ConsumerState<CloudSyncPage> {
       await action();
     } catch (e) {
       if (mounted) {
-        setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
+        setState(() => _error = (describeError ?? _friendlyError)(e));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  String _friendlyError(Object error) {
+    if (error is CloudApiException) return error.message;
+    return error.toString().replaceFirst(
+      RegExp(r'^(Exception|StateError): '),
+      '',
+    );
+  }
+
+  String _friendlyAuthError(Object error) {
+    if (error is CloudApiException) {
+      if (error.statusCode == 401) return 'Incorrect email or password.';
+      if (error.statusCode == 409) {
+        return 'An account with this email already exists.';
+      }
+    }
+    return _friendlyError(error);
+  }
+
+  String? _validateAuth() {
+    final emailError = AuthValidator.email(_email.text);
+    if (emailError != null) return emailError;
+    final passwordError = AuthValidator.password(_password.text);
+    if (passwordError != null) return passwordError;
+    if (_register) {
+      return AuthValidator.confirmPassword(_password.text, _confirm.text);
+    }
+    return null;
+  }
+
+  void _submitAuth() {
+    if (_busy) return;
+    final error = _validateAuth();
+    if (error != null) {
+      setState(() => _error = error);
+      return;
+    }
+    _run(() async {
+      await ref
+          .read(cloudSyncServiceProvider)
+          .authenticate(_email.text, _password.text, register: _register);
+      _password.clear();
+      _confirm.clear();
+      await _load();
+    }, describeError: _friendlyAuthError);
+  }
+
+  void _toggleMode() {
+    setState(() {
+      _register = !_register;
+      _error = null;
+      _password.clear();
+      _confirm.clear();
+    });
   }
 
   Future<void> _setEnabled(bool value) async {
@@ -87,6 +148,7 @@ class _CloudSyncPageState extends ConsumerState<CloudSyncPage> {
   void dispose() {
     _email.dispose();
     _password.dispose();
+    _confirm.dispose();
     super.dispose();
   }
 
@@ -108,30 +170,32 @@ class _CloudSyncPageState extends ConsumerState<CloudSyncPage> {
             control: FTextFieldControl.managed(controller: _email),
             label: const Text('Email'),
             keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
           ),
           const SizedBox(height: 12),
-          FTextField(
+          FTextField.password(
             control: FTextFieldControl.managed(controller: _password),
             label: const Text('Password'),
-            obscureText: true,
+            autofillHints: [
+              if (_register)
+                AutofillHints.newPassword
+              else
+                AutofillHints.password,
+            ],
           ),
+          if (_register) ...[
+            const SizedBox(height: 12),
+            FTextField.password(
+              control: FTextFieldControl.managed(controller: _confirm),
+              label: const Text('Confirm password'),
+              autofillHints: const [AutofillHints.newPassword],
+            ),
+          ],
           const SizedBox(height: 12),
           if (_error != null)
             Text(_error!, style: const TextStyle(color: Colors.red)),
           FButton(
-            onPress: _busy
-                ? null
-                : () => _run(() async {
-                    await ref
-                        .read(cloudSyncServiceProvider)
-                        .authenticate(
-                          _email.text,
-                          _password.text,
-                          register: _register,
-                        );
-                    _password.clear();
-                    await _load();
-                  }),
+            onPress: _busy ? null : _submitAuth,
             child: Text(
               _busy
                   ? 'Please wait…'
@@ -139,9 +203,7 @@ class _CloudSyncPageState extends ConsumerState<CloudSyncPage> {
             ),
           ),
           TextButton(
-            onPressed: _busy
-                ? null
-                : () => setState(() => _register = !_register),
+            onPressed: _busy ? null : _toggleMode,
             child: Text(
               _register
                   ? 'Already have an account? Sign in'
@@ -185,10 +247,13 @@ class _CloudSyncPageState extends ConsumerState<CloudSyncPage> {
                     await ref
                         .read(appSettingsRepositoryProvider)
                         .set('cloud_sync_enabled', 'false');
+                    _password.clear();
+                    _confirm.clear();
                     if (mounted) {
                       setState(() {
                         _signedIn = false;
                         _enabled = false;
+                        _error = null;
                       });
                     }
                   }),
