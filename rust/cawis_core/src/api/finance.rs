@@ -160,3 +160,88 @@ pub fn total_assets(
                 .ok_or_else(|| "Total assets exceed supported range.".to_string())
         })
 }
+
+#[flutter_rust_bridge::frb(sync)]
+pub fn validate_amount_positive(amount: i64) -> Option<String> {
+    (amount <= 0).then(|| "must be greater than zero".to_string())
+}
+
+#[flutter_rust_bridge::frb(sync)]
+pub fn validate_non_negative(amount: i64) -> Option<String> {
+    (amount < 0).then(|| "must not be negative".to_string())
+}
+
+#[flutter_rust_bridge::frb(sync)]
+pub fn validate_transfer(
+    source_account_id: String,
+    destination_account_id: String,
+    amount: i64,
+) -> Option<String> {
+    if source_account_id == destination_account_id {
+        Some("source and destination accounts must differ".to_string())
+    } else {
+        validate_amount_positive(amount)
+    }
+}
+
+#[flutter_rust_bridge::frb(sync)]
+pub fn validate_pocket_withdraw(amount: i64, current_balance: i64) -> Option<String> {
+    if let Some(error) = validate_amount_positive(amount) {
+        return Some(error);
+    }
+    (amount > current_balance).then(|| format!("exceeds pocket balance ({current_balance})"))
+}
+
+#[flutter_rust_bridge::frb(sync)]
+pub fn validate_budget(amount: i64, start_micros: i64, end_micros: i64) -> Option<String> {
+    if let Some(error) = validate_amount_positive(amount) {
+        return Some(error);
+    }
+    (end_micros < start_micros).then(|| "endDate must not be before startDate".to_string())
+}
+
+#[flutter_rust_bridge::frb(sync)]
+pub fn validate_goal_target(target_amount: i64) -> Option<String> {
+    validate_amount_positive(target_amount)
+}
+
+#[flutter_rust_bridge::frb(sync)]
+pub fn validate_transaction_refs(
+    account_exists: bool,
+    account_deleted: bool,
+    account_archived: bool,
+    category_id: Option<String>,
+    category_exists: bool,
+    category_deleted: bool,
+    category_type: Option<String>,
+    transaction_type: String,
+) -> Option<String> {
+    if !account_exists || account_deleted {
+        return Some("account not found".into());
+    }
+    if account_archived {
+        return Some("account is archived".into());
+    }
+    if category_id.is_some()
+        && (!category_exists
+            || category_deleted
+            || category_type.as_deref() != Some(&transaction_type))
+    {
+        return Some("category must match transaction type".into());
+    }
+    None
+}
+
+#[flutter_rust_bridge::frb(sync)]
+pub fn normalize_optional_text(value: Option<String>) -> Option<String> {
+    value.and_then(|text| {
+        let text = text.trim();
+        (!text.is_empty()).then(|| text.to_string())
+    })
+}
+
+#[flutter_rust_bridge::frb(sync)]
+pub fn normalize_required_text(value: String) -> Option<String> {
+    let text = value.trim();
+    (!text.is_empty()).then(|| text.to_string())
+}

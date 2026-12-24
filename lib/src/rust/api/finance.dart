@@ -66,3 +66,66 @@ int totalAssets({
   balanceAccountIds: balanceAccountIds,
   balances: balances,
 );
+
+String? validateAmountPositive({required int amount}) =>
+    RustLib.instance.api.crateApiFinanceValidateAmountPositive(amount: amount);
+
+String? validateNonNegative({required int amount}) =>
+    RustLib.instance.api.crateApiFinanceValidateNonNegative(amount: amount);
+
+String? validateTransfer({
+  required String sourceAccountId,
+  required String destinationAccountId,
+  required int amount,
+}) => RustLib.instance.api.crateApiFinanceValidateTransfer(
+  sourceAccountId: sourceAccountId,
+  destinationAccountId: destinationAccountId,
+  amount: amount,
+);
+
+String? validatePocketWithdraw({
+  required int amount,
+  required int currentBalance,
+}) => RustLib.instance.api.crateApiFinanceValidatePocketWithdraw(
+  amount: amount,
+  currentBalance: currentBalance,
+);
+
+String? validateBudget({
+  required int amount,
+  required int startMicros,
+  required int endMicros,
+}) => RustLib.instance.api.crateApiFinanceValidateBudget(
+  amount: amount,
+  startMicros: startMicros,
+  endMicros: endMicros,
+);
+
+String? validateGoalTarget({required int targetAmount}) => RustLib.instance.api
+    .crateApiFinanceValidateGoalTarget(targetAmount: targetAmount);
+
+String? validateTransactionRefs({
+  required bool accountExists,
+  required bool accountDeleted,
+  required bool accountArchived,
+  String? categoryId,
+  required bool categoryExists,
+  required bool categoryDeleted,
+  String? categoryType,
+  required String transactionType,
+}) => RustLib.instance.api.crateApiFinanceValidateTransactionRefs(
+  accountExists: accountExists,
+  accountDeleted: accountDeleted,
+  accountArchived: accountArchived,
+  categoryId: categoryId,
+  categoryExists: categoryExists,
+  categoryDeleted: categoryDeleted,
+  categoryType: categoryType,
+  transactionType: transactionType,
+);
+
+String? normalizeOptionalText({String? value}) =>
+    RustLib.instance.api.crateApiFinanceNormalizeOptionalText(value: value);
+
+String? normalizeRequiredText({required String value}) =>
+    RustLib.instance.api.crateApiFinanceNormalizeRequiredText(value: value);

@@ -1,16 +1,18 @@
 import '../../domain/contracts/financial_goal_repository.dart';
+import '../../domain/contracts/financial_core.dart';
 import '../../domain/entities/financial_goal.dart';
 import '../../domain/entities/goal_contribution.dart';
 import '../../domain/enums/goal_status.dart';
-import '../../domain/services/financial_validators.dart';
 import 'account_use_cases.dart';
 
 class CreateGoal {
-  CreateGoal(this._repository, {IdGenerator? idGenerator})
-    : _id = idGenerator ?? defaultIdGenerator;
+  CreateGoal(this._repository, {IdGenerator? idGenerator, FinancialCore? core})
+    : _id = idGenerator ?? defaultIdGenerator,
+      _core = core ?? const DartFinancialCore();
 
   final FinancialGoalRepository _repository;
   final IdGenerator _id;
+  final FinancialCore _core;
 
   Future<FinancialGoal> call({
     required String name,
@@ -19,18 +21,13 @@ class CreateGoal {
     String? description,
     String? pocketId,
   }) async {
-    final trimmed = name.trim();
-    if (trimmed.isEmpty) {
-      throw ArgumentError.value(name, 'name', 'must not be empty');
-    }
-    FinancialValidators.goalTarget(targetAmount);
+    final trimmed = _core.normalizeRequiredText(name);
+    _core.validateGoalTarget(targetAmount);
     final now = DateTime.now().toUtc();
     final goal = FinancialGoal(
       id: _id(),
       name: trimmed,
-      description: description?.trim().isEmpty ?? true
-          ? null
-          : description!.trim(),
+      description: _core.normalizeOptionalText(description),
       targetAmount: targetAmount,
       deadline: deadline?.toUtc(),
       pocketId: pocketId,
@@ -43,9 +40,11 @@ class CreateGoal {
 }
 
 class UpdateGoal {
-  UpdateGoal(this._repository);
+  UpdateGoal(this._repository, {FinancialCore? core})
+    : _core = core ?? const DartFinancialCore();
 
   final FinancialGoalRepository _repository;
+  final FinancialCore _core;
 
   Future<FinancialGoal> call(
     FinancialGoal existing, {
@@ -55,18 +54,13 @@ class UpdateGoal {
     String? description,
     String? pocketId,
   }) async {
-    final trimmed = name.trim();
-    if (trimmed.isEmpty) {
-      throw ArgumentError.value(name, 'name', 'must not be empty');
-    }
-    FinancialValidators.goalTarget(targetAmount);
+    final trimmed = _core.normalizeRequiredText(name);
+    _core.validateGoalTarget(targetAmount);
     final updated = FinancialGoal(
       id: existing.id,
       pocketId: pocketId,
       name: trimmed,
-      description: description?.trim().isEmpty ?? true
-          ? null
-          : description!.trim(),
+      description: _core.normalizeOptionalText(description),
       targetAmount: targetAmount,
       deadline: deadline?.toUtc(),
       status: existing.status,
@@ -115,14 +109,19 @@ class DeleteGoal {
 }
 
 class AddGoalContribution {
-  AddGoalContribution(this._repository, {IdGenerator? idGenerator})
-    : _id = idGenerator ?? defaultIdGenerator;
+  AddGoalContribution(
+    this._repository, {
+    IdGenerator? idGenerator,
+    FinancialCore? core,
+  }) : _id = idGenerator ?? defaultIdGenerator,
+       _core = core ?? const DartFinancialCore();
 
   final FinancialGoalRepository _repository;
   final IdGenerator _id;
+  final FinancialCore _core;
 
   Future<void> call({required String goalId, required int amount}) async {
-    FinancialValidators.amountPositive(amount);
+    _core.validateAmount(amount);
     final goal = await _repository.getById(goalId);
     if (goal == null || goal.deletedAt != null) {
       throw ArgumentError.value(goalId, 'goalId', 'goal not found');

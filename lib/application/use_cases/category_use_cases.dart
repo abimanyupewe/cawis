@@ -1,15 +1,21 @@
 import '../../domain/contracts/category_repository.dart';
+import '../../domain/contracts/financial_core.dart';
 import '../../domain/contracts/transaction_repository.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/enums/category_type.dart';
 import 'account_use_cases.dart';
 
 class CreateCategory {
-  CreateCategory(this._repository, {IdGenerator? idGenerator})
-    : _id = idGenerator ?? defaultIdGenerator;
+  CreateCategory(
+    this._repository, {
+    IdGenerator? idGenerator,
+    FinancialCore? core,
+  }) : _id = idGenerator ?? defaultIdGenerator,
+       _core = core ?? const DartFinancialCore();
 
   final CategoryRepository _repository;
   final IdGenerator _id;
+  final FinancialCore _core;
 
   Future<Category> call({
     required String name,
@@ -17,10 +23,7 @@ class CreateCategory {
     String? icon,
     String? color,
   }) async {
-    final trimmed = name.trim();
-    if (trimmed.isEmpty) {
-      throw ArgumentError.value(name, 'name', 'must not be empty');
-    }
+    final trimmed = _core.normalizeRequiredText(name);
     final now = DateTime.now().toUtc();
     final category = Category(
       id: _id(),
@@ -37,9 +40,11 @@ class CreateCategory {
 }
 
 class UpdateCategory {
-  UpdateCategory(this._repository);
+  UpdateCategory(this._repository, {FinancialCore? core})
+    : _core = core ?? const DartFinancialCore();
 
   final CategoryRepository _repository;
+  final FinancialCore _core;
 
   Future<Category> call(
     Category category, {
@@ -47,10 +52,7 @@ class UpdateCategory {
     String? icon,
     String? color,
   }) async {
-    final trimmed = name.trim();
-    if (trimmed.isEmpty) {
-      throw ArgumentError.value(name, 'name', 'must not be empty');
-    }
+    final trimmed = _core.normalizeRequiredText(name);
     final updated = category.copyWith(
       name: trimmed,
       icon: icon,

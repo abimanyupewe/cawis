@@ -11,20 +11,32 @@ import '../../application/services/notification_processor.dart';
 import 'providers.dart';
 
 final createAccountProvider = Provider<CreateAccount>(
-  (ref) => CreateAccount(ref.watch(accountRepositoryProvider)),
+  (ref) => CreateAccount(
+    ref.watch(accountRepositoryProvider),
+    core: ref.watch(financialCoreProvider),
+  ),
 );
 final updateAccountProvider = Provider<UpdateAccount>(
-  (ref) => UpdateAccount(ref.watch(accountRepositoryProvider)),
+  (ref) => UpdateAccount(
+    ref.watch(accountRepositoryProvider),
+    core: ref.watch(financialCoreProvider),
+  ),
 );
 final archiveAccountProvider = Provider<ArchiveAccount>(
   (ref) => ArchiveAccount(ref.watch(accountRepositoryProvider)),
 );
 
 final createCategoryProvider = Provider<CreateCategory>(
-  (ref) => CreateCategory(ref.watch(categoryRepositoryProvider)),
+  (ref) => CreateCategory(
+    ref.watch(categoryRepositoryProvider),
+    core: ref.watch(financialCoreProvider),
+  ),
 );
 final updateCategoryProvider = Provider<UpdateCategory>(
-  (ref) => UpdateCategory(ref.watch(categoryRepositoryProvider)),
+  (ref) => UpdateCategory(
+    ref.watch(categoryRepositoryProvider),
+    core: ref.watch(financialCoreProvider),
+  ),
 );
 final deleteCategoryProvider = Provider<DeleteCategory>(
   (ref) => DeleteCategory(
@@ -38,6 +50,7 @@ final createTransactionProvider = Provider<CreateTransaction>(
     ref.watch(transactionRepositoryProvider),
     ref.watch(accountRepositoryProvider),
     ref.watch(categoryRepositoryProvider),
+    core: ref.watch(financialCoreProvider),
   ),
 );
 final notificationProcessorProvider = Provider<NotificationProcessor>(
@@ -53,6 +66,7 @@ final updateTransactionProvider = Provider<UpdateTransaction>(
     ref.watch(transactionRepositoryProvider),
     ref.watch(accountRepositoryProvider),
     ref.watch(categoryRepositoryProvider),
+    core: ref.watch(financialCoreProvider),
   ),
 );
 final deleteTransactionProvider = Provider<DeleteTransaction>(
@@ -63,12 +77,14 @@ final createTransferProvider = Provider<CreateTransfer>(
   (ref) => CreateTransfer(
     ref.watch(transferRepositoryProvider),
     ref.watch(accountRepositoryProvider),
+    core: ref.watch(financialCoreProvider),
   ),
 );
 final updateTransferProvider = Provider<UpdateTransfer>(
   (ref) => UpdateTransfer(
     ref.watch(transferRepositoryProvider),
     ref.watch(accountRepositoryProvider),
+    core: ref.watch(financialCoreProvider),
   ),
 );
 final deleteTransferProvider = Provider<DeleteTransfer>(
@@ -76,10 +92,16 @@ final deleteTransferProvider = Provider<DeleteTransfer>(
 );
 
 final createPocketProvider = Provider<CreatePocket>(
-  (ref) => CreatePocket(ref.watch(pocketRepositoryProvider)),
+  (ref) => CreatePocket(
+    ref.watch(pocketRepositoryProvider),
+    core: ref.watch(financialCoreProvider),
+  ),
 );
 final updatePocketProvider = Provider<UpdatePocket>(
-  (ref) => UpdatePocket(ref.watch(pocketRepositoryProvider)),
+  (ref) => UpdatePocket(
+    ref.watch(pocketRepositoryProvider),
+    core: ref.watch(financialCoreProvider),
+  ),
 );
 final archivePocketProvider = Provider<ArchivePocket>(
   (ref) => ArchivePocket(ref.watch(pocketRepositoryProvider)),
@@ -95,20 +117,32 @@ final moveBetweenPocketsProvider = Provider<MoveBetweenPockets>(
 );
 
 final createBudgetProvider = Provider<CreateBudget>(
-  (ref) => CreateBudget(ref.watch(budgetRepositoryProvider)),
+  (ref) => CreateBudget(
+    ref.watch(budgetRepositoryProvider),
+    core: ref.watch(financialCoreProvider),
+  ),
 );
 final updateBudgetProvider = Provider<UpdateBudget>(
-  (ref) => UpdateBudget(ref.watch(budgetRepositoryProvider)),
+  (ref) => UpdateBudget(
+    ref.watch(budgetRepositoryProvider),
+    core: ref.watch(financialCoreProvider),
+  ),
 );
 final deleteBudgetProvider = Provider<DeleteBudget>(
   (ref) => DeleteBudget(ref.watch(budgetRepositoryProvider)),
 );
 
 final createGoalProvider = Provider<CreateGoal>(
-  (ref) => CreateGoal(ref.watch(financialGoalRepositoryProvider)),
+  (ref) => CreateGoal(
+    ref.watch(financialGoalRepositoryProvider),
+    core: ref.watch(financialCoreProvider),
+  ),
 );
 final updateGoalProvider = Provider<UpdateGoal>(
-  (ref) => UpdateGoal(ref.watch(financialGoalRepositoryProvider)),
+  (ref) => UpdateGoal(
+    ref.watch(financialGoalRepositoryProvider),
+    core: ref.watch(financialCoreProvider),
+  ),
 );
 final archiveGoalProvider = Provider<ArchiveGoal>(
   (ref) => ArchiveGoal(ref.watch(financialGoalRepositoryProvider)),
@@ -117,5 +151,8 @@ final deleteGoalProvider = Provider<DeleteGoal>(
   (ref) => DeleteGoal(ref.watch(financialGoalRepositoryProvider)),
 );
 final addGoalContributionProvider = Provider<AddGoalContribution>(
-  (ref) => AddGoalContribution(ref.watch(financialGoalRepositoryProvider)),
+  (ref) => AddGoalContribution(
+    ref.watch(financialGoalRepositoryProvider),
+    core: ref.watch(financialCoreProvider),
+  ),
 );

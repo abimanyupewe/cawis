@@ -120,12 +120,11 @@ class GoalsPage extends ConsumerWidget {
     final progress = ref.watch(goalProgressProvider);
 
     return FScaffold(
-      header: FHeader.nested(
+      header: FHeader(
         title: const Text(
           'Financial Goals',
           style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
         ),
-        prefixes: [FHeaderAction.back(onPress: () => context.pop())],
         suffixes: [
           FHeaderAction(
             icon: const Icon(Icons.add),

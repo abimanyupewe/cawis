@@ -1,27 +1,28 @@
 import '../../domain/contracts/pocket_repository.dart';
+import '../../domain/contracts/financial_core.dart';
 import '../../domain/entities/pocket.dart';
 import '../../domain/enums/pocket_status.dart';
 import 'account_use_cases.dart';
 
 class CreatePocket {
-  CreatePocket(this._repository, {IdGenerator? idGenerator})
-    : _id = idGenerator ?? defaultIdGenerator;
+  CreatePocket(
+    this._repository, {
+    IdGenerator? idGenerator,
+    FinancialCore? core,
+  }) : _id = idGenerator ?? defaultIdGenerator,
+       _core = core ?? const DartFinancialCore();
 
   final PocketRepository _repository;
   final IdGenerator _id;
+  final FinancialCore _core;
 
   Future<Pocket> call({required String name, String? description}) async {
-    final trimmed = name.trim();
-    if (trimmed.isEmpty) {
-      throw ArgumentError.value(name, 'name', 'must not be empty');
-    }
+    final trimmed = _core.normalizeRequiredText(name);
     final now = DateTime.now().toUtc();
     final pocket = Pocket(
       id: _id(),
       name: trimmed,
-      description: description?.trim().isEmpty ?? true
-          ? null
-          : description!.trim(),
+      description: _core.normalizeOptionalText(description),
       createdAt: now,
       updatedAt: now,
     );
@@ -31,25 +32,22 @@ class CreatePocket {
 }
 
 class UpdatePocket {
-  UpdatePocket(this._repository);
+  UpdatePocket(this._repository, {FinancialCore? core})
+    : _core = core ?? const DartFinancialCore();
 
   final PocketRepository _repository;
+  final FinancialCore _core;
 
   Future<Pocket> call(
     Pocket pocket, {
     required String name,
     String? description,
   }) async {
-    final trimmed = name.trim();
-    if (trimmed.isEmpty) {
-      throw ArgumentError.value(name, 'name', 'must not be empty');
-    }
+    final trimmed = _core.normalizeRequiredText(name);
     final updated = Pocket(
       id: pocket.id,
       name: trimmed,
-      description: description?.trim().isEmpty ?? true
-          ? null
-          : description!.trim(),
+      description: _core.normalizeOptionalText(description),
       status: pocket.status,
       createdAt: pocket.createdAt,
       updatedAt: DateTime.now().toUtc(),

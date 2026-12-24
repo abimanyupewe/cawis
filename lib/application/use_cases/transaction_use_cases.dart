@@ -1,10 +1,10 @@
 import '../../domain/contracts/account_repository.dart';
 import '../../domain/contracts/category_repository.dart';
+import '../../domain/contracts/financial_core.dart';
 import '../../domain/contracts/transaction_repository.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/enums/transaction_source.dart';
 import '../../domain/enums/transaction_type.dart';
-import '../../domain/services/financial_validators.dart';
 import 'account_use_cases.dart';
 
 class CreateTransaction {
@@ -13,12 +13,15 @@ class CreateTransaction {
     this._accounts,
     this._categories, {
     IdGenerator? idGenerator,
-  }) : _id = idGenerator ?? defaultIdGenerator;
+    FinancialCore? core,
+  }) : _id = idGenerator ?? defaultIdGenerator,
+       _core = core ?? const DartFinancialCore();
 
   final TransactionRepository _transactions;
   final AccountRepository _accounts;
   final CategoryRepository _categories;
   final IdGenerator _id;
+  final FinancialCore _core;
 
   Future<Transaction> call({
     required String accountId,
@@ -30,7 +33,7 @@ class CreateTransaction {
     TransactionSource source = TransactionSource.manual,
     String? externalReference,
   }) async {
-    FinancialValidators.amountPositive(amount);
+    _core.validateAmount(amount);
     await _validateRefs(
       accountId: accountId,
       categoryId: categoryId,
@@ -43,9 +46,7 @@ class CreateTransaction {
       categoryId: categoryId,
       type: type,
       amount: amount,
-      description: description?.trim().isEmpty ?? true
-          ? null
-          : description!.trim(),
+      description: _core.normalizeOptionalText(description),
       transactionDate: (transactionDate ?? now).toUtc(),
       source: source,
       externalReference: externalReference,
@@ -62,33 +63,35 @@ class CreateTransaction {
     required TransactionType type,
   }) async {
     final account = await _accounts.getById(accountId);
-    if (account == null || account.deletedAt != null) {
-      throw ArgumentError.value(accountId, 'accountId', 'account not found');
-    }
-    if (account.isArchived) {
-      throw ArgumentError.value(accountId, 'accountId', 'account is archived');
-    }
-    if (categoryId != null) {
-      final category = await _categories.getById(categoryId);
-      if (category == null ||
-          category.deletedAt != null ||
-          category.type != type) {
-        throw ArgumentError.value(
-          categoryId,
-          'categoryId',
-          'category must match transaction type',
-        );
-      }
-    }
+    final category = categoryId == null
+        ? null
+        : await _categories.getById(categoryId);
+    _core.validateTransactionRefs(
+      accountId: accountId,
+      accountExists: account != null,
+      accountDeleted: account?.deletedAt != null,
+      accountArchived: account?.isArchived ?? false,
+      categoryId: categoryId,
+      categoryExists: category != null,
+      categoryDeleted: category?.deletedAt != null,
+      categoryType: category?.type.dbValue,
+      transactionType: type.dbValue,
+    );
   }
 }
 
 class UpdateTransaction {
-  UpdateTransaction(this._transactions, this._accounts, this._categories);
+  UpdateTransaction(
+    this._transactions,
+    this._accounts,
+    this._categories, {
+    FinancialCore? core,
+  }) : _core = core ?? const DartFinancialCore();
 
   final TransactionRepository _transactions;
   final AccountRepository _accounts;
   final CategoryRepository _categories;
+  final FinancialCore _core;
 
   Future<Transaction> call(
     Transaction existing, {
@@ -99,32 +102,29 @@ class UpdateTransaction {
     String? description,
     DateTime? transactionDate,
   }) async {
-    FinancialValidators.amountPositive(amount);
+    _core.validateAmount(amount);
     final account = await _accounts.getById(accountId);
-    if (account == null || account.deletedAt != null) {
-      throw ArgumentError.value(accountId, 'accountId', 'account not found');
-    }
-    if (categoryId != null) {
-      final category = await _categories.getById(categoryId);
-      if (category == null ||
-          category.deletedAt != null ||
-          category.type != type) {
-        throw ArgumentError.value(
-          categoryId,
-          'categoryId',
-          'category must match transaction type',
-        );
-      }
-    }
+    final category = categoryId == null
+        ? null
+        : await _categories.getById(categoryId);
+    _core.validateTransactionRefs(
+      accountId: accountId,
+      accountExists: account != null,
+      accountDeleted: account?.deletedAt != null,
+      accountArchived: account?.isArchived ?? false,
+      categoryId: categoryId,
+      categoryExists: category != null,
+      categoryDeleted: category?.deletedAt != null,
+      categoryType: category?.type.dbValue,
+      transactionType: type.dbValue,
+    );
     final updated = Transaction(
       id: existing.id,
       accountId: accountId,
       categoryId: categoryId,
       type: type,
       amount: amount,
-      description: description?.trim().isEmpty ?? true
-          ? null
-          : description!.trim(),
+      description: _core.normalizeOptionalText(description),
       transactionDate: (transactionDate ?? existing.transactionDate).toUtc(),
       source: existing.source,
       externalReference: existing.externalReference,

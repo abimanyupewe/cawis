@@ -1,18 +1,20 @@
 import 'package:drift/drift.dart';
 
 import '../../domain/contracts/pocket_repository.dart';
+import '../../domain/contracts/financial_core.dart';
 import '../../domain/entities/pocket.dart';
 import '../../domain/entities/pocket_transaction.dart';
 import '../../domain/enums/pocket_transaction_type.dart';
-import '../../domain/services/financial_validators.dart';
 import '../database/app_database.dart';
 import '../rust/rust_finance.dart';
 import 'mappers.dart';
 
 class DriftPocketRepository implements PocketRepository {
-  DriftPocketRepository(this._db);
+  DriftPocketRepository(this._db, {FinancialCore? core})
+    : _core = core ?? const DartFinancialCore();
 
   final AppDatabase _db;
+  final FinancialCore _core;
 
   @override
   Future<List<Pocket>> getAll({
@@ -83,7 +85,7 @@ class DriftPocketRepository implements PocketRepository {
     required int amount,
     DateTime? createdAt,
   }) async {
-    FinancialValidators.amountPositive(amount);
+    _core.validateAmount(amount);
     await _requirePocket(pocketId);
     await _insertEntry(
       id: id,
@@ -101,9 +103,9 @@ class DriftPocketRepository implements PocketRepository {
     required int amount,
     DateTime? createdAt,
   }) async {
-    FinancialValidators.pocketWithdraw(
+    _core.validatePocketWithdraw(
       amount: amount,
-      currentBalance: await getBalance(pocketId),
+      balance: await getBalance(pocketId),
     );
     await _requirePocket(pocketId);
     await _insertEntry(
@@ -124,14 +126,14 @@ class DriftPocketRepository implements PocketRepository {
     required int amount,
     DateTime? createdAt,
   }) async {
-    FinancialValidators.transfer(
+    _core.validateTransfer(
       sourceAccountId: sourcePocketId,
       destinationAccountId: destinationPocketId,
       amount: amount,
     );
-    FinancialValidators.pocketWithdraw(
+    _core.validatePocketWithdraw(
       amount: amount,
-      currentBalance: await getBalance(sourcePocketId),
+      balance: await getBalance(sourcePocketId),
     );
     await _requirePocket(sourcePocketId);
     await _requirePocket(destinationPocketId);

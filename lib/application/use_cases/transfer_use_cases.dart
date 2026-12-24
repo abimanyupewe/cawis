@@ -1,16 +1,22 @@
 import '../../domain/contracts/account_repository.dart';
+import '../../domain/contracts/financial_core.dart';
 import '../../domain/contracts/transfer_repository.dart';
 import '../../domain/entities/transfer_group.dart';
-import '../../domain/services/financial_validators.dart';
 import 'account_use_cases.dart';
 
 class CreateTransfer {
-  CreateTransfer(this._transfers, this._accounts, {IdGenerator? idGenerator})
-    : _id = idGenerator ?? defaultIdGenerator;
+  CreateTransfer(
+    this._transfers,
+    this._accounts, {
+    IdGenerator? idGenerator,
+    FinancialCore? core,
+  }) : _id = idGenerator ?? defaultIdGenerator,
+       _core = core ?? const DartFinancialCore();
 
   final TransferRepository _transfers;
   final AccountRepository _accounts;
   final IdGenerator _id;
+  final FinancialCore _core;
 
   Future<TransferGroup> call({
     required String sourceAccountId,
@@ -19,7 +25,7 @@ class CreateTransfer {
     DateTime? transferDate,
     String? note,
   }) async {
-    FinancialValidators.transfer(
+    _core.validateTransfer(
       sourceAccountId: sourceAccountId,
       destinationAccountId: destinationAccountId,
       amount: amount,
@@ -32,7 +38,7 @@ class CreateTransfer {
       destinationAccountId: destinationAccountId,
       amount: amount,
       transferDate: (transferDate ?? now).toUtc(),
-      note: note?.trim().isEmpty ?? true ? null : note!.trim(),
+      note: _core.normalizeOptionalText(note),
       createdAt: now,
       updatedAt: now,
     );
@@ -54,10 +60,12 @@ class CreateTransfer {
 }
 
 class UpdateTransfer {
-  UpdateTransfer(this._transfers, this._accounts);
+  UpdateTransfer(this._transfers, this._accounts, {FinancialCore? core})
+    : _core = core ?? const DartFinancialCore();
 
   final TransferRepository _transfers;
   final AccountRepository _accounts;
+  final FinancialCore _core;
 
   Future<TransferGroup> call(
     TransferGroup existing, {
@@ -67,7 +75,7 @@ class UpdateTransfer {
     DateTime? transferDate,
     String? note,
   }) async {
-    FinancialValidators.transfer(
+    _core.validateTransfer(
       sourceAccountId: sourceAccountId,
       destinationAccountId: destinationAccountId,
       amount: amount,
@@ -84,7 +92,7 @@ class UpdateTransfer {
       destinationAccountId: destinationAccountId,
       amount: amount,
       transferDate: (transferDate ?? existing.transferDate).toUtc(),
-      note: note?.trim().isEmpty ?? true ? null : note!.trim(),
+      note: _core.normalizeOptionalText(note),
       createdAt: existing.createdAt,
       updatedAt: DateTime.now().toUtc(),
       deletedAt: existing.deletedAt,

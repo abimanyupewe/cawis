@@ -1,16 +1,18 @@
 import 'package:drift/drift.dart';
 
 import '../../domain/contracts/financial_goal_repository.dart';
+import '../../domain/contracts/financial_core.dart';
 import '../../domain/entities/financial_goal.dart';
 import '../../domain/entities/goal_contribution.dart';
-import '../../domain/services/financial_validators.dart';
 import '../database/app_database.dart';
 import 'mappers.dart';
 
 class DriftFinancialGoalRepository implements FinancialGoalRepository {
-  DriftFinancialGoalRepository(this._db);
+  DriftFinancialGoalRepository(this._db, {FinancialCore? core})
+    : _core = core ?? const DartFinancialCore();
 
   final AppDatabase _db;
+  final FinancialCore _core;
 
   @override
   Future<List<FinancialGoal>> getAll({
@@ -37,7 +39,7 @@ class DriftFinancialGoalRepository implements FinancialGoalRepository {
 
   @override
   Future<void> upsert(FinancialGoal goal) async {
-    FinancialValidators.goalTarget(goal.targetAmount);
+    _core.validateGoalTarget(goal.targetAmount);
     if (goal.pocketId != null) {
       final pocket = await (_db.select(
         _db.pocketsTable,
@@ -95,7 +97,7 @@ class DriftFinancialGoalRepository implements FinancialGoalRepository {
 
   @override
   Future<void> addContribution(GoalContribution contribution) async {
-    FinancialValidators.amountPositive(contribution.amount);
+    _core.validateAmount(contribution.amount);
     final goal = await getById(contribution.goalId);
     if (goal == null || goal.deletedAt != null) {
       throw ArgumentError.value(

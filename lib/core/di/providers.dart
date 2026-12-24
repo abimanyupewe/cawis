@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../domain/contracts/financial_core.dart';
 import '../../domain/contracts/account_repository.dart';
 import '../../domain/contracts/app_settings_repository.dart';
 import '../../domain/contracts/budget_repository.dart';
@@ -20,6 +21,11 @@ import '../../infrastructure/repositories/pocket_repository_impl.dart';
 import '../../infrastructure/repositories/transaction_repository_impl.dart';
 import '../../infrastructure/repositories/transfer_repository_impl.dart';
 import '../../infrastructure/repositories/cloud_sync_service.dart';
+import '../../infrastructure/rust/rust_finance.dart';
+
+final financialCoreProvider = Provider<FinancialCore>(
+  (ref) => const RustFinance(),
+);
 
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase.file();
@@ -34,19 +40,34 @@ final categoryRepositoryProvider = Provider<CategoryRepository>(
   (ref) => DriftCategoryRepository(ref.watch(appDatabaseProvider)),
 );
 final transactionRepositoryProvider = Provider<TransactionRepository>(
-  (ref) => DriftTransactionRepository(ref.watch(appDatabaseProvider)),
+  (ref) => DriftTransactionRepository(
+    ref.watch(appDatabaseProvider),
+    core: ref.watch(financialCoreProvider),
+  ),
 );
 final transferRepositoryProvider = Provider<TransferRepository>(
-  (ref) => DriftTransferRepository(ref.watch(appDatabaseProvider)),
+  (ref) => DriftTransferRepository(
+    ref.watch(appDatabaseProvider),
+    core: ref.watch(financialCoreProvider),
+  ),
 );
 final pocketRepositoryProvider = Provider<PocketRepository>(
-  (ref) => DriftPocketRepository(ref.watch(appDatabaseProvider)),
+  (ref) => DriftPocketRepository(
+    ref.watch(appDatabaseProvider),
+    core: ref.watch(financialCoreProvider),
+  ),
 );
 final budgetRepositoryProvider = Provider<BudgetRepository>(
-  (ref) => DriftBudgetRepository(ref.watch(appDatabaseProvider)),
+  (ref) => DriftBudgetRepository(
+    ref.watch(appDatabaseProvider),
+    core: ref.watch(financialCoreProvider),
+  ),
 );
 final financialGoalRepositoryProvider = Provider<FinancialGoalRepository>(
-  (ref) => DriftFinancialGoalRepository(ref.watch(appDatabaseProvider)),
+  (ref) => DriftFinancialGoalRepository(
+    ref.watch(appDatabaseProvider),
+    core: ref.watch(financialCoreProvider),
+  ),
 );
 final notificationReviewRepositoryProvider =
     Provider<NotificationReviewRepository>(

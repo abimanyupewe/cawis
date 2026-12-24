@@ -67,7 +67,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1237130167;
+  int get rustContentHash => 458922756;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -103,6 +103,10 @@ abstract class RustLibApi extends BaseApi {
     required List<bool> transactionDeleted,
   });
 
+  String? crateApiFinanceNormalizeOptionalText({String? value});
+
+  String? crateApiFinanceNormalizeRequiredText({required String value});
+
   int crateApiFinancePocketBalance({
     required List<String> types,
     required List<int> amounts,
@@ -112,6 +116,40 @@ abstract class RustLibApi extends BaseApi {
     required List<String> activeAccountIds,
     required List<String> balanceAccountIds,
     required List<int> balances,
+  });
+
+  String? crateApiFinanceValidateAmountPositive({required int amount});
+
+  String? crateApiFinanceValidateBudget({
+    required int amount,
+    required int startMicros,
+    required int endMicros,
+  });
+
+  String? crateApiFinanceValidateGoalTarget({required int targetAmount});
+
+  String? crateApiFinanceValidateNonNegative({required int amount});
+
+  String? crateApiFinanceValidatePocketWithdraw({
+    required int amount,
+    required int currentBalance,
+  });
+
+  String? crateApiFinanceValidateTransactionRefs({
+    required bool accountExists,
+    required bool accountDeleted,
+    required bool accountArchived,
+    String? categoryId,
+    required bool categoryExists,
+    required bool categoryDeleted,
+    String? categoryType,
+    required String transactionType,
+  });
+
+  String? crateApiFinanceValidateTransfer({
+    required String sourceAccountId,
+    required String destinationAccountId,
+    required int amount,
   });
 }
 
@@ -254,6 +292,58 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   );
 
   @override
+  String? crateApiFinanceNormalizeOptionalText({String? value}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_opt_String(value, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 3)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiFinanceNormalizeOptionalTextConstMeta,
+        argValues: [value],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiFinanceNormalizeOptionalTextConstMeta =>
+      const TaskConstMeta(
+        debugName: "normalize_optional_text",
+        argNames: ["value"],
+      );
+
+  @override
+  String? crateApiFinanceNormalizeRequiredText({required String value}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(value, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiFinanceNormalizeRequiredTextConstMeta,
+        argValues: [value],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiFinanceNormalizeRequiredTextConstMeta =>
+      const TaskConstMeta(
+        debugName: "normalize_required_text",
+        argNames: ["value"],
+      );
+
+  @override
   int crateApiFinancePocketBalance({
     required List<String> types,
     required List<int> amounts,
@@ -264,7 +354,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_list_String(types, serializer);
           sse_encode_list_CastedPrimitive_i_64(amounts, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 3)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_CastedPrimitive_i_64,
@@ -296,7 +386,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_list_String(activeAccountIds, serializer);
           sse_encode_list_String(balanceAccountIds, serializer);
           sse_encode_list_CastedPrimitive_i_64(balances, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 6)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_CastedPrimitive_i_64,
@@ -313,6 +403,238 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     debugName: "total_assets",
     argNames: ["activeAccountIds", "balanceAccountIds", "balances"],
   );
+
+  @override
+  String? crateApiFinanceValidateAmountPositive({required int amount}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_CastedPrimitive_i_64(amount, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiFinanceValidateAmountPositiveConstMeta,
+        argValues: [amount],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiFinanceValidateAmountPositiveConstMeta =>
+      const TaskConstMeta(
+        debugName: "validate_amount_positive",
+        argNames: ["amount"],
+      );
+
+  @override
+  String? crateApiFinanceValidateBudget({
+    required int amount,
+    required int startMicros,
+    required int endMicros,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_CastedPrimitive_i_64(amount, serializer);
+          sse_encode_CastedPrimitive_i_64(startMicros, serializer);
+          sse_encode_CastedPrimitive_i_64(endMicros, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiFinanceValidateBudgetConstMeta,
+        argValues: [amount, startMicros, endMicros],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiFinanceValidateBudgetConstMeta =>
+      const TaskConstMeta(
+        debugName: "validate_budget",
+        argNames: ["amount", "startMicros", "endMicros"],
+      );
+
+  @override
+  String? crateApiFinanceValidateGoalTarget({required int targetAmount}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_CastedPrimitive_i_64(targetAmount, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 9)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiFinanceValidateGoalTargetConstMeta,
+        argValues: [targetAmount],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiFinanceValidateGoalTargetConstMeta =>
+      const TaskConstMeta(
+        debugName: "validate_goal_target",
+        argNames: ["targetAmount"],
+      );
+
+  @override
+  String? crateApiFinanceValidateNonNegative({required int amount}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_CastedPrimitive_i_64(amount, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiFinanceValidateNonNegativeConstMeta,
+        argValues: [amount],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiFinanceValidateNonNegativeConstMeta =>
+      const TaskConstMeta(
+        debugName: "validate_non_negative",
+        argNames: ["amount"],
+      );
+
+  @override
+  String? crateApiFinanceValidatePocketWithdraw({
+    required int amount,
+    required int currentBalance,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_CastedPrimitive_i_64(amount, serializer);
+          sse_encode_CastedPrimitive_i_64(currentBalance, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiFinanceValidatePocketWithdrawConstMeta,
+        argValues: [amount, currentBalance],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiFinanceValidatePocketWithdrawConstMeta =>
+      const TaskConstMeta(
+        debugName: "validate_pocket_withdraw",
+        argNames: ["amount", "currentBalance"],
+      );
+
+  @override
+  String? crateApiFinanceValidateTransactionRefs({
+    required bool accountExists,
+    required bool accountDeleted,
+    required bool accountArchived,
+    String? categoryId,
+    required bool categoryExists,
+    required bool categoryDeleted,
+    String? categoryType,
+    required String transactionType,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_bool(accountExists, serializer);
+          sse_encode_bool(accountDeleted, serializer);
+          sse_encode_bool(accountArchived, serializer);
+          sse_encode_opt_String(categoryId, serializer);
+          sse_encode_bool(categoryExists, serializer);
+          sse_encode_bool(categoryDeleted, serializer);
+          sse_encode_opt_String(categoryType, serializer);
+          sse_encode_String(transactionType, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiFinanceValidateTransactionRefsConstMeta,
+        argValues: [
+          accountExists,
+          accountDeleted,
+          accountArchived,
+          categoryId,
+          categoryExists,
+          categoryDeleted,
+          categoryType,
+          transactionType,
+        ],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiFinanceValidateTransactionRefsConstMeta =>
+      const TaskConstMeta(
+        debugName: "validate_transaction_refs",
+        argNames: [
+          "accountExists",
+          "accountDeleted",
+          "accountArchived",
+          "categoryId",
+          "categoryExists",
+          "categoryDeleted",
+          "categoryType",
+          "transactionType",
+        ],
+      );
+
+  @override
+  String? crateApiFinanceValidateTransfer({
+    required String sourceAccountId,
+    required String destinationAccountId,
+    required int amount,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(sourceAccountId, serializer);
+          sse_encode_String(destinationAccountId, serializer);
+          sse_encode_CastedPrimitive_i_64(amount, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiFinanceValidateTransferConstMeta,
+        argValues: [sourceAccountId, destinationAccountId, amount],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiFinanceValidateTransferConstMeta =>
+      const TaskConstMeta(
+        debugName: "validate_transfer",
+        argNames: ["sourceAccountId", "destinationAccountId", "amount"],
+      );
 
   @protected
   int dco_decode_CastedPrimitive_i_64(dynamic raw) {
@@ -380,6 +702,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   int dco_decode_u_8(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as int;
+  }
+
+  @protected
+  void dco_decode_unit(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return;
   }
 
   @protected
@@ -481,6 +809,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_decode_unit(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+  }
+
+  @protected
   int sse_decode_i_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getInt32();
@@ -576,6 +909,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_u_8(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putUint8(self);
+  }
+
+  @protected
+  void sse_encode_unit(void self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
   }
 
   @protected

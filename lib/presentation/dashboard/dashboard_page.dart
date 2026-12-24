@@ -93,6 +93,11 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         ),
         suffixes: [
           FHeaderAction(
+            icon: const Icon(Icons.bar_chart),
+            semanticsLabel: 'Reports and analytics',
+            onPress: () => context.push('/reports'),
+          ),
+          FHeaderAction(
             icon: Icon(hidden ? Icons.visibility_off : Icons.visibility),
             semanticsLabel: hidden ? 'Show balance' : 'Hide balance',
             onPress: _toggleHideBalance,
@@ -254,7 +259,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                     trailing: FButton(
                       variant: .outline,
                       size: .sm,
-                      onPress: () => context.push('/pockets'),
+                      onPress: () => context.go('/pockets'),
                       child: const Text('See all'),
                     ),
                     child: data.pockets.isEmpty
@@ -366,7 +371,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                     trailing: FButton(
                       variant: .outline,
                       size: .sm,
-                      onPress: () => context.push('/goals'),
+                      onPress: () => context.go('/goals'),
                       child: const Text('See all'),
                     ),
                     child: goalProgress.isEmpty

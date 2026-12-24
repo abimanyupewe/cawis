@@ -1,12 +1,16 @@
+import '../../domain/contracts/financial_core.dart';
 import '../../domain/entities/budget.dart';
 import '../../domain/entities/pocket_transaction.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/entities/transfer_group.dart';
 import '../../domain/services/finance_calculator.dart';
+import '../../domain/services/financial_validators.dart';
 import '../../src/rust/api/finance.dart' as rust;
 import '../../src/rust/frb_generated.dart';
 
-abstract final class RustFinance {
+class RustFinance implements FinancialCore {
+  const RustFinance();
+
   static bool _initialized = false;
 
   static Future<void> initialize() async {
@@ -98,5 +102,159 @@ abstract final class RustFinance {
       balanceAccountIds: balances.keys.toList(growable: false),
       balances: balances.values.toList(growable: false),
     );
+  }
+
+  @override
+  void validateAmount(int amount, {String name = 'amount'}) {
+    if (!_initialized) {
+      FinancialValidators.amountPositive(amount, name: name);
+      return;
+    }
+    final error = rust.validateAmountPositive(amount: amount);
+    if (error != null) throw ArgumentError.value(amount, name, error);
+  }
+
+  @override
+  void validateNonNegative(int amount, {String name = 'amount'}) {
+    if (!_initialized) {
+      const DartFinancialCore().validateNonNegative(amount, name: name);
+      return;
+    }
+    final error = rust.validateNonNegative(amount: amount);
+    if (error != null) throw ArgumentError.value(amount, name, error);
+  }
+
+  @override
+  void validateTransfer({
+    required String sourceAccountId,
+    required String destinationAccountId,
+    required int amount,
+  }) {
+    if (!_initialized) {
+      FinancialValidators.transfer(
+        sourceAccountId: sourceAccountId,
+        destinationAccountId: destinationAccountId,
+        amount: amount,
+      );
+      return;
+    }
+    final error = rust.validateTransfer(
+      sourceAccountId: sourceAccountId,
+      destinationAccountId: destinationAccountId,
+      amount: amount,
+    );
+    if (error != null) throw ArgumentError(error);
+  }
+
+  @override
+  void validatePocketWithdraw({required int amount, required int balance}) {
+    if (!_initialized) {
+      FinancialValidators.pocketWithdraw(
+        amount: amount,
+        currentBalance: balance,
+      );
+      return;
+    }
+    final error = rust.validatePocketWithdraw(
+      amount: amount,
+      currentBalance: balance,
+    );
+    if (error != null) throw ArgumentError.value(amount, 'amount', error);
+  }
+
+  @override
+  void validateBudget({
+    required int amount,
+    required DateTime startDate,
+    required DateTime endDate,
+  }) {
+    if (!_initialized) {
+      FinancialValidators.budget(
+        amount: amount,
+        startDate: startDate,
+        endDate: endDate,
+      );
+      return;
+    }
+    final error = rust.validateBudget(
+      amount: amount,
+      startMicros: startDate.toUtc().microsecondsSinceEpoch,
+      endMicros: endDate.toUtc().microsecondsSinceEpoch,
+    );
+    if (error != null) throw ArgumentError(error);
+  }
+
+  @override
+  void validateGoalTarget(int amount) {
+    if (!_initialized) {
+      FinancialValidators.goalTarget(amount);
+      return;
+    }
+    final error = rust.validateGoalTarget(targetAmount: amount);
+    if (error != null) throw ArgumentError.value(amount, 'targetAmount', error);
+  }
+
+  @override
+  void validateTransactionRefs({
+    required String accountId,
+    required bool accountExists,
+    required bool accountDeleted,
+    required bool accountArchived,
+    required String? categoryId,
+    required bool categoryExists,
+    required bool categoryDeleted,
+    required String? categoryType,
+    required String transactionType,
+  }) {
+    if (!_initialized) {
+      const DartFinancialCore().validateTransactionRefs(
+        accountId: accountId,
+        accountExists: accountExists,
+        accountDeleted: accountDeleted,
+        accountArchived: accountArchived,
+        categoryId: categoryId,
+        categoryExists: categoryExists,
+        categoryDeleted: categoryDeleted,
+        categoryType: categoryType,
+        transactionType: transactionType,
+      );
+      return;
+    }
+    final error = rust.validateTransactionRefs(
+      accountExists: accountExists,
+      accountDeleted: accountDeleted,
+      accountArchived: accountArchived,
+      categoryId: categoryId,
+      categoryExists: categoryExists,
+      categoryDeleted: categoryDeleted,
+      categoryType: categoryType,
+      transactionType: transactionType,
+    );
+    if (error == 'account not found') {
+      throw ArgumentError.value(accountId, 'accountId', error);
+    }
+    if (error == 'account is archived') {
+      throw ArgumentError.value(accountId, 'accountId', error);
+    }
+    if (error != null) {
+      throw ArgumentError.value(categoryId, 'categoryId', error);
+    }
+  }
+
+  @override
+  String? normalizeOptionalText(String? value) => !_initialized
+      ? const DartFinancialCore().normalizeOptionalText(value)
+      : rust.normalizeOptionalText(value: value);
+
+  @override
+  String normalizeRequiredText(String value, {String name = 'name'}) {
+    if (!_initialized) {
+      return const DartFinancialCore().normalizeRequiredText(value, name: name);
+    }
+    final normalized = rust.normalizeRequiredText(value: value);
+    if (normalized == null) {
+      throw ArgumentError.value(value, name, 'must not be empty');
+    }
+    return normalized;
   }
 }

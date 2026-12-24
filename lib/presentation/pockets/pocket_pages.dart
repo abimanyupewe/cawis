@@ -26,12 +26,11 @@ class PocketsPage extends ConsumerWidget {
     final balances = ref.watch(pocketBalancesProvider);
 
     return FScaffold(
-      header: FHeader.nested(
+      header: FHeader(
         title: const Text(
           'Pockets',
           style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
         ),
-        prefixes: [FHeaderAction.back(onPress: () => context.pop())],
         suffixes: [
           FHeaderAction(
             icon: const Icon(Icons.add),

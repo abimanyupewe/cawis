@@ -1,6 +1,6 @@
 import '../../domain/contracts/budget_repository.dart';
+import '../../domain/contracts/financial_core.dart';
 import '../../domain/entities/budget.dart';
-import '../../domain/services/financial_validators.dart';
 import 'account_use_cases.dart';
 
 DateTime _startOfDayUtc(DateTime d) => DateTime(d.year, d.month, d.day).toUtc();
@@ -9,11 +9,16 @@ DateTime _endOfDayUtc(DateTime d) =>
     DateTime(d.year, d.month, d.day, 23, 59, 59, 999).toUtc();
 
 class CreateBudget {
-  CreateBudget(this._repository, {IdGenerator? idGenerator})
-    : _id = idGenerator ?? defaultIdGenerator;
+  CreateBudget(
+    this._repository, {
+    IdGenerator? idGenerator,
+    FinancialCore? core,
+  }) : _id = idGenerator ?? defaultIdGenerator,
+       _core = core ?? const DartFinancialCore();
 
   final BudgetRepository _repository;
   final IdGenerator _id;
+  final FinancialCore _core;
 
   Future<Budget> call({
     required String categoryId,
@@ -24,12 +29,12 @@ class CreateBudget {
   }) async {
     final start = _startOfDayUtc(startDate);
     final end = _endOfDayUtc(endDate);
-    FinancialValidators.budget(amount: amount, startDate: start, endDate: end);
+    _core.validateBudget(amount: amount, startDate: start, endDate: end);
     final now = DateTime.now().toUtc();
     final budget = Budget(
       id: _id(),
       categoryId: categoryId,
-      name: name?.trim().isEmpty ?? true ? null : name!.trim(),
+      name: _core.normalizeOptionalText(name),
       amount: amount,
       startDate: start,
       endDate: end,
@@ -42,9 +47,11 @@ class CreateBudget {
 }
 
 class UpdateBudget {
-  UpdateBudget(this._repository);
+  UpdateBudget(this._repository, {FinancialCore? core})
+    : _core = core ?? const DartFinancialCore();
 
   final BudgetRepository _repository;
+  final FinancialCore _core;
 
   Future<Budget> call(
     Budget existing, {
@@ -56,11 +63,11 @@ class UpdateBudget {
   }) async {
     final start = _startOfDayUtc(startDate);
     final end = _endOfDayUtc(endDate);
-    FinancialValidators.budget(amount: amount, startDate: start, endDate: end);
+    _core.validateBudget(amount: amount, startDate: start, endDate: end);
     final updated = Budget(
       id: existing.id,
       categoryId: categoryId,
-      name: name?.trim().isEmpty ?? true ? null : name!.trim(),
+      name: _core.normalizeOptionalText(name),
       amount: amount,
       startDate: start,
       endDate: end,

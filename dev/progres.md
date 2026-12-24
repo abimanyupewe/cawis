@@ -76,8 +76,9 @@ Ruang lingkup awal: Rust Core tertanam di aplikasi Flutter melalui `flutter_rust
 Progress:
 - Integrasi crate `rust/cawis_core` dan bridge FRB 2.13.0.
 - Kalkulasi saldo akun, saldo pocket, pengeluaran budget, dan total aset dipindahkan ke Rust. Repository Drift dan dashboard memakai façade bridge.
+- Validasi amount, budget, transfer, pocket withdrawal, goal target, referensi transaksi, serta normalisasi teks wajib/opsional dijalankan melalui Rust Core pada Android.
 - Ada fallback Dart untuk web dan test tanpa runtime native Rust.
-- Web/WASM dan perpindahan modul logic lain belum dikerjakan.
+- CRUD/persistence Drift, validasi relasi lain, parser notifikasi, cloud sync, dan Web/WASM masih belum dipindahkan ke Rust.
 - Build Android debug berhasil; `cargo check` dan `dart analyze` bersih.
 
 ## Fase 6 — Notification Tracking (`feat/phase-6-notification-tracking`)

@@ -1,17 +1,19 @@
 import 'package:drift/drift.dart';
 
 import '../../domain/contracts/budget_repository.dart';
+import '../../domain/contracts/financial_core.dart';
 import '../../domain/entities/budget.dart';
 import '../../domain/enums/category_type.dart';
-import '../../domain/services/financial_validators.dart';
 import '../database/app_database.dart';
 import '../rust/rust_finance.dart';
 import 'mappers.dart';
 
 class DriftBudgetRepository implements BudgetRepository {
-  DriftBudgetRepository(this._db);
+  DriftBudgetRepository(this._db, {FinancialCore? core})
+    : _core = core ?? const DartFinancialCore();
 
   final AppDatabase _db;
+  final FinancialCore _core;
 
   @override
   Future<List<Budget>> getAll({
@@ -38,7 +40,7 @@ class DriftBudgetRepository implements BudgetRepository {
 
   @override
   Future<void> upsert(Budget budget) async {
-    FinancialValidators.budget(
+    _core.validateBudget(
       amount: budget.amount,
       startDate: budget.startDate,
       endDate: budget.endDate,

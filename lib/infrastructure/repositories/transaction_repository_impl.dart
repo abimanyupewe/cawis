@@ -1,16 +1,18 @@
 import 'package:drift/drift.dart';
 
 import '../../domain/contracts/transaction_repository.dart';
+import '../../domain/contracts/financial_core.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/enums/transaction_type.dart';
-import '../../domain/services/financial_validators.dart';
 import '../database/app_database.dart';
 import 'mappers.dart';
 
 class DriftTransactionRepository implements TransactionRepository {
-  DriftTransactionRepository(this._db);
+  DriftTransactionRepository(this._db, {FinancialCore? core})
+    : _core = core ?? const DartFinancialCore();
 
   final AppDatabase _db;
+  final FinancialCore _core;
 
   @override
   Future<List<Transaction>> getAll({
@@ -56,7 +58,7 @@ class DriftTransactionRepository implements TransactionRepository {
 
   @override
   Future<void> upsert(Transaction transaction) async {
-    FinancialValidators.amountPositive(transaction.amount);
+    _core.validateAmount(transaction.amount);
     await _db
         .into(_db.transactionsTable)
         .insertOnConflictUpdate(

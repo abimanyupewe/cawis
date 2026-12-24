@@ -1,15 +1,17 @@
 import 'package:drift/drift.dart';
 
 import '../../domain/contracts/transfer_repository.dart';
+import '../../domain/contracts/financial_core.dart';
 import '../../domain/entities/transfer_group.dart';
-import '../../domain/services/financial_validators.dart';
 import '../database/app_database.dart';
 import 'mappers.dart';
 
 class DriftTransferRepository implements TransferRepository {
-  DriftTransferRepository(this._db);
+  DriftTransferRepository(this._db, {FinancialCore? core})
+    : _core = core ?? const DartFinancialCore();
 
   final AppDatabase _db;
+  final FinancialCore _core;
 
   @override
   Future<List<TransferGroup>> getAll({
@@ -48,7 +50,7 @@ class DriftTransferRepository implements TransferRepository {
 
   @override
   Future<void> create(TransferGroup transfer) async {
-    FinancialValidators.transfer(
+    _core.validateTransfer(
       sourceAccountId: transfer.sourceAccountId,
       destinationAccountId: transfer.destinationAccountId,
       amount: transfer.amount,
